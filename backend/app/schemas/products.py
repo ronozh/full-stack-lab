@@ -10,7 +10,7 @@ from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from app.schemas.common import OffsetPage, OffsetPageQuery, check_range
+from app.schemas.common import FilterText, OffsetPage, OffsetPageQuery, check_range
 
 # The sort WHITELIST. A Literal type makes FastAPI reject anything else with a 422,
 # so user input can never pick an arbitrary column (or inject SQL) via sort_by.
@@ -25,9 +25,9 @@ class ProductListQuery(OffsetPageQuery):
 
     sort_by: ProductSortField = "id"
     # Filters (all optional)
-    name: str | None = None
-    category: str | None = None
-    brand: str | None = None
+    name: FilterText | None = None
+    category: FilterText | None = None
+    brand: FilterText | None = None
     price_min: Decimal | None = Field(None, ge=0)
     price_max: Decimal | None = Field(None, ge=0)
 

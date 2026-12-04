@@ -3,7 +3,12 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { OffsetPagination } from './OffsetPagination';
 
-function setup(props: { page: number; total: number; pageSize?: 100 | 300 | 500 }) {
+function setup(props: {
+  page: number;
+  total: number;
+  pageSize?: 100 | 300 | 500;
+  disabled?: boolean;
+}) {
   const onPageChange = vi.fn();
   const onPageSizeChange = vi.fn();
   render(
@@ -11,6 +16,7 @@ function setup(props: { page: number; total: number; pageSize?: 100 | 300 | 500 
       page={props.page}
       pageSize={props.pageSize ?? 100}
       total={props.total}
+      disabled={props.disabled}
       onPageChange={onPageChange}
       onPageSizeChange={onPageSizeChange}
     />,
@@ -49,6 +55,13 @@ describe('OffsetPagination', () => {
     await user.click(button('Last page'));
 
     expect(onPageChange.mock.calls).toEqual([[1], [4], [6], [10]]);
+  });
+
+  it('disables navigation while a request is in flight (total may be stale)', () => {
+    setup({ page: 5, total: 1000, disabled: true });
+    for (const name of ['First page', 'Previous page', 'Next page', 'Last page']) {
+      expect(button(name)).toBeDisabled();
+    }
   });
 
   it('handles an empty result', () => {

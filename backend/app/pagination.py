@@ -164,6 +164,8 @@ def paginate_keyset(
     has_more = len(rows) > page_size
     rows = rows[:page_size]
 
+    # Known limitation: if rows were deleted after a cursor was issued, a page can come back
+    # empty and both cursors are None. Fine for this read-only admin; the UI can reload.
     if after is None:  # first page
         return KeysetSlice(rows=rows, has_prev=False, has_next=has_more)
     if direction == "next":  # we came from an earlier page, so one exists

@@ -5,6 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
+from app.pagination import Cursor, encode_cursor
 from app.schemas.common import KeysetPage
 from app.schemas.transactions import TransactionListQuery, TransactionOut
 from app.services.transactions import get_transaction_service
@@ -72,6 +73,16 @@ def test_params_reach_the_service(fake_service):
         {"cursor": "%%%"},
         {"page": 2},  # keyset has no page numbers
         {"user_id": "abc"},
+        # values that used to slip through validation and crash later with a 500:
+        {"cursor": encode_cursor(Cursor(sort_by="created_at", value="abc", id=1))},
+        {
+            "sort_by": "total_amount",
+            "cursor": encode_cursor(Cursor(sort_by="total_amount", value="abc", id=1)),
+        },
+        {"cursor": encode_cursor(Cursor(sort_by="created_at", value="2025-01-01", id=10**12))},
+        {"date_to": "9999-12-31"},  # date_to + 1 day would overflow
+        {"user_id": 99_999_999_999},  # bigger than the int4 column
+        {"product_category": "a\x00b"},  # PostgreSQL rejects NUL bytes in text
     ],
 )
 def test_invalid_params_are_rejected(fake_service, params):

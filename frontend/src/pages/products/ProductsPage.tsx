@@ -31,7 +31,7 @@ const COLUMNS: ColDef<Product>[] = [
   },
   {
     field: 'created_at',
-    headerName: 'Created',
+    headerName: 'Created (UTC)',
     sortingOrder: ['desc', 'asc'],
     valueFormatter: (p) => formatDateTime(p.value),
   },
@@ -61,6 +61,7 @@ export default function ProductsPage() {
           page={grid.page}
           pageSize={grid.pageSize}
           total={grid.data?.total ?? 0}
+          disabled={grid.loading}
           onPageChange={grid.setPage}
           onPageSizeChange={grid.changePageSize}
         />

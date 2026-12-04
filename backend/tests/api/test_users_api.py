@@ -66,6 +66,8 @@ def test_user_filters_reach_the_service(fake_service):
         {"created_from": "not-a-date"},
         {"created_from": "2025-02-01", "created_to": "2025-01-01"},
         {"page_size": 1000},
+        {"created_to": "9999-12-31"},
+        {"country": "a\x00b"},
     ],
 )
 def test_invalid_user_params_are_rejected(fake_service, params):

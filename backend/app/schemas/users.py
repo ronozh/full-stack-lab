@@ -1,20 +1,20 @@
-from datetime import date, datetime
+from datetime import datetime
 from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict, model_validator
 
-from app.schemas.common import OffsetPageQuery, Tier, check_range
+from app.schemas.common import DateFilter, FilterText, OffsetPageQuery, Tier, check_range
 
 UserSortField = Literal["id", "name", "email", "tier", "country", "created_at"]
 
 
 class UserListQuery(OffsetPageQuery):
     sort_by: UserSortField = "id"
-    name: str | None = None
+    name: FilterText | None = None
     tier: Tier | None = None
-    country: str | None = None
-    created_from: date | None = None  # inclusive
-    created_to: date | None = None  # inclusive (the whole day)
+    country: FilterText | None = None
+    created_from: DateFilter | None = None  # inclusive
+    created_to: DateFilter | None = None  # inclusive (the whole day)
 
     @model_validator(mode="after")
     def check_created_range(self) -> Self:

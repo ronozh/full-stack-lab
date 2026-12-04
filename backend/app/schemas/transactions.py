@@ -1,15 +1,21 @@
-from datetime import date, datetime
+from datetime import datetime
 from decimal import Decimal
 from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.pagination import InvalidCursorError, decode_cursor
-from app.schemas.common import SortOrder, Tier, check_range
+from app.schemas.common import INT4_MAX, DateFilter, FilterText, SortOrder, Tier, check_range
 
 # Only columns with a (column, id) index are sortable: keyset pagination relies on it.
 TransactionSortField = Literal["created_at", "total_amount"]
 Status = Literal["pending", "paid", "shipped", "cancelled"]
+
+# The cursor stores the sort value as text; these turn it back into the column's type.
+CURSOR_VALUE_PARSERS = {
+    "created_at": datetime.fromisoformat,
+    "total_amount": Decimal,
+}
 
 
 class TransactionListQuery(BaseModel):
@@ -23,12 +29,12 @@ class TransactionListQuery(BaseModel):
     sort_by: TransactionSortField = "created_at"
     sort_order: SortOrder = "desc"  # newest first
     # Filters
-    date_from: date | None = None
-    date_to: date | None = None  # inclusive
+    date_from: DateFilter | None = None
+    date_to: DateFilter | None = None  # inclusive
     user_tier: Tier | None = None
-    product_category: str | None = None
+    product_category: FilterText | None = None
     status: Status | None = None
-    user_id: int | None = Field(None, ge=1)
+    user_id: int | None = Field(None, ge=1, le=INT4_MAX)
 
     @model_validator(mode="after")
     def check_query(self) -> Self:
@@ -42,6 +48,14 @@ class TransactionListQuery(BaseModel):
                 raise ValueError("cursor is not valid") from error
             if cursor.sort_by != self.sort_by:
                 raise ValueError("cursor belongs to a different sort; start from the first page")
+            # Check the value and id too, so a tampered cursor is a 422, not a crash in SQL.
+            # (Decimal raises InvalidOperation, a subclass of ArithmeticError.)
+            try:
+                CURSOR_VALUE_PARSERS[self.sort_by](cursor.value)
+            except (ValueError, ArithmeticError) as error:
+                raise ValueError("cursor is not valid") from error
+            if not 1 <= cursor.id <= INT4_MAX:
+                raise ValueError("cursor is not valid")
         return self
 
 

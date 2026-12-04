@@ -1,5 +1,4 @@
-from datetime import datetime, timedelta
-from decimal import Decimal
+from datetime import timedelta
 
 from sqlalchemy import ColumnElement, Select, select
 from sqlalchemy.orm import Session
@@ -7,17 +6,15 @@ from sqlalchemy.orm import Session
 from app import pagination
 from app.models import Product, Transaction, User
 from app.pagination import KeysetSlice, decode_cursor, paginate_keyset
-from app.schemas.transactions import TransactionListQuery, TransactionSortField
+from app.schemas.transactions import (
+    CURSOR_VALUE_PARSERS,
+    TransactionListQuery,
+    TransactionSortField,
+)
 
 SORT_COLUMNS: dict[TransactionSortField, ColumnElement] = {
     "created_at": Transaction.created_at,
     "total_amount": Transaction.total_amount,
-}
-
-# The cursor stores the sort value as text; turn it back into the column's Python type.
-CURSOR_VALUE_PARSERS = {
-    "created_at": datetime.fromisoformat,
-    "total_amount": Decimal,
 }
 
 
@@ -81,10 +78,5 @@ def count_capped(
     session: Session, query: TransactionListQuery, cap: int = pagination.COUNT_CAP
 ) -> tuple[int, bool]:
     """Count matching rows, but stop at cap + 1 (an exact count of 1M rows is slow)."""
-    stmt = (
-        select(Transaction.id)
-        .join(User, User.id == Transaction.user_id)
-        .join(Product, Product.id == Transaction.product_id)
-        .where(*build_filters(query))
-    )
+    stmt = _joined().with_only_columns(Transaction.id).where(*build_filters(query))
     return pagination.count_capped(session, stmt, cap)

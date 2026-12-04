@@ -90,6 +90,9 @@ def test_query_params_reach_the_service(fake_service):
         {"page_size": 501},
         {"price_min": "20", "price_max": "10"},  # inverted range
         {"colour": "red"},  # unknown parameter (typo protection)
+        {"page": 10**20},  # OFFSET would overflow
+        {"name": "a\x00b"},  # NUL byte
+        {"name": "x" * 101},  # too long
     ],
 )
 def test_invalid_params_are_rejected_with_422(fake_service, params):

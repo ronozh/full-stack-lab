@@ -20,7 +20,7 @@ const COLUMNS: ColDef<Transaction>[] = [
   { field: 'id', headerName: 'ID', maxWidth: 110, sortable: false },
   {
     field: 'created_at',
-    headerName: 'Date',
+    headerName: 'Date (UTC)',
     minWidth: 160,
     initialSort: 'desc',
     sortingOrder: ['desc', 'asc'],

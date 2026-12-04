@@ -135,6 +135,7 @@ pagination footer). They use <strong>two different</strong> pagination strategie
   <li><strong>Part A</strong> builds the mental model, one concept at a time. Every concept points at the real file where it is used. Open that file next to the guide.</li>
   <li><strong>Part B</strong> is hands-on: get it running, run the tests, then add a page yourself.</li>
   <li>File paths like <code>backend/app/pagination.py</code> are relative to the repository root.</li>
+  <li>All text and code work offline. Only the diagram pictures and code colours load from a CDN; offline you see the diagram source instead.</li>
 </ul>
 
 <h3>Repository map</h3>
@@ -563,6 +564,16 @@ app.dependency_overrides[get_product_service] = lambda: fake</code></pre>
 </table>
 <p>Keeping them separate means you can rename a column, add an internal field or reshape the API independently, and you never leak a column (say, a password hash) by accident.</p>
 
+<h3>Validate at the edge: 422, never 500</h3>
+<p>Every value that reaches SQL is checked first, so bad input gets a clear <strong>422</strong> instead of a database crash (<strong>500</strong>). <code>backend/app/schemas/common.py</code> defines small reusable types for this:</p>
+<pre><code class="language-python">INT4_MAX = 2_147_483_647  # largest value of a PostgreSQL `integer` column (our ids)
+FilterText = Annotated[str, Field(max_length=100, pattern=r"^[^\x00]*$")]  # no NUL bytes
+DateFilter = Annotated[date, Field(le=date(9999, 12, 30))]  # "to + 1 day" must stay valid</code></pre>
+<p>The Transactions schema also parses the value <em>inside</em> the cursor during validation, so a tampered cursor is a 422 rather than a crash in the repository. The independent code review found these cases. Each one now has a test in <code>backend/tests/api/</code>.</p>
+
+<h3>Dates and time zones</h3>
+<p>Timestamps are stored as <code>timestamptz</code> (an absolute instant) and sent as ISO 8601 in UTC (<code>…Z</code>). Date <em>filters</em> such as <code>date_from=2025-01-01</code> mean whole <strong>UTC</strong> days. For a “To” date the repository uses <code>created_at &lt; to + 1 day</code>, so the whole last day is included. To keep what you see consistent with what you filter, the grid also shows times in UTC (<code>timeZone: 'UTC'</code> in <code>frontend/src/format.ts</code>, and “(UTC)” in the column headers). Otherwise, in Sydney, a row at 22:00 UTC would look like the next day.</p>
+
 <h3>The sort whitelist</h3>
 <pre><code class="language-python"># backend/app/schemas/products.py
 ProductSortField = Literal["id", "name", "category", "brand", "price", "created_at"]
@@ -749,8 +760,8 @@ Execution Time: 4.972 ms</code></pre>
 <div class="pyramid" aria-label="Testing pyramid">
   <div style="width:220px;background:#7a4bd1">E2E · Playwright · 12 tests · ~10 s</div>
   <div style="width:360px;background:#3157d5">Integration · real PostgreSQL · 24 tests · ~1 s</div>
-  <div style="width:500px;background:#1f8f6b">API · TestClient + fake services · 27 tests · ms</div>
-  <div style="width:640px;background:#2f9e44">Unit · pure logic · 44 pytest + 25 Vitest/RTL tests · ms</div>
+  <div style="width:500px;background:#1f8f6b">API · TestClient + fake services · 38 tests · ms</div>
+  <div style="width:640px;background:#2f9e44">Unit · pure logic · 44 pytest + 29 Vitest/RTL tests · ms</div>
 </div>
 <p>Many fast, focused tests at the bottom; few slow, broad ones at the top. Each layer catches a different kind of bug:</p>
 <table>
@@ -768,7 +779,7 @@ Execution Time: 4.972 ms</code></pre>
   <li><strong>Compare with an oracle</strong>: integration tests compare the API's output with a plain SQL query written independently (<code>sql_ids(...)</code> in <code>test_transactions.py</code>).</li>
   <li><strong>Test the hard edges</strong>: sorting by columns full of ties, walking backwards, a page past the end, inverted ranges, garbage cursors.</li>
   <li><strong>Session fixtures</strong>: <code>tests/integration/conftest.py</code> migrates and seeds the test DB <em>once</em> per run, and overrides <code>get_db</code> so the app talks to the test DB.</li>
-  <li><strong>Deterministic data</strong>: the fixed Faker seed and <code>setseed()</code> in <code>app/seed.py</code> mean every run sees identical data.</li>
+  <li><strong>Deterministic data</strong>: the fixed Faker seed and <code>setseed()</code> in <code>app/seed.py</code> mean every run sees identical data. (One caveat: transaction <em>ids</em> follow the order in which PostgreSQL's join returns rows, which could differ between PostgreSQL versions. That is why tests compare against SQL queries instead of hard-coding ids.)</li>
 </ul>
 
 <h3>The TDD loop</h3>
@@ -992,7 +1003,7 @@ export const fetchReviews = (params: QueryParams, signal?: AbortSignal) =&gt;
   <tr><td><code>Cannot connect to the Docker daemon</code></td><td>Docker Desktop is not running. Start it and wait for “Engine running”.</td></tr>
   <tr><td><code>port is already allocated</code> / <code>address already in use</code></td><td>Another program uses the port. Change <code>DB_PORT</code>, <code>BACKEND_PORT</code>, … in <code>.env</code>, then run <code>make up</code>. Find the culprit with <code>lsof -nP -iTCP:5173 -sTCP:LISTEN</code>.</td></tr>
   <tr><td><code>set POSTGRES_USER in .env</code></td><td>There is no <code>.env</code>. Run <code>cp .env.example .env</code>.</td></tr>
-  <tr><td>The grid shows “Could not load data …” or <code>relation "products" does not exist</code></td><td>Migrations or seed not run. Run <code>make seed-small</code> (it migrates first).</td></tr>
+  <tr><td>The grid shows “Could not load data: Request failed with status 500”, and <code>make logs</code> shows <code>relation "products" does not exist</code></td><td>Migrations not run. Run <code>make seed-small</code> (it migrates first).</td></tr>
   <tr><td>The grid is empty, with no error</td><td>The DB is empty. Run <code>make seed-small</code> or <code>make seed-full</code>.</td></tr>
   <tr><td>Transactions shows 2,000 rows instead of 10,000+</td><td>The last E2E run re-seeded with the small seed. Run <code>make seed-full</code>.</td></tr>
   <tr><td>Changed the DB password in <code>.env</code> but authentication fails</td><td>Postgres only applies <code>POSTGRES_*</code> on first init of the volume. Either change it with <code>ALTER USER</code>, or reset with <code>docker compose down -v</code> (deletes dev data) and then <code>make up</code>.</td></tr>
@@ -1034,6 +1045,7 @@ docker compose run --rm --no-deps frontend &lt;cmd&gt;   # e.g. npm run typechec
   <tr><td>4</td><td>Users + extraction</td><td>Shared <code>pagination.py</code>, <code>schemas/common.py</code>, components and hooks, extracted on the second use (<a href="#extraction">why</a>)</td></tr>
   <tr><td>5</td><td>Transactions</td><td>Keyset pagination, cursors, capped count, Prev/Next UI, EXPLAIN ANALYZE comparisons</td></tr>
   <tr><td>6</td><td>Docs</td><td>This guide, README</td></tr>
+  <tr><td>7</td><td>Review fixes</td><td>An independent AI review found 422-vs-500 input gaps, a popover toggle bug, a stale-total footer race and a time zone mismatch. Each was fixed test-first.</td></tr>
 </table>
 <p>Pinned versions (December 2026): Python 3.15, FastAPI 0.165, SQLAlchemy 2.1, Pydantic 2.14, Alembic 1.20, PostgreSQL 19, Node 26 LTS, React 19.3, React Router 8.5, Vite 8.4, TypeScript 6.0 (the newest version typescript-eslint supports), AG Grid Community 36.3, Vitest 5.1, Playwright 1.65.</p>
 </section>

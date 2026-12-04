@@ -106,6 +106,17 @@ describe('FilterBar', () => {
     expect(onChange).toHaveBeenCalledWith({});
   });
 
+  it('"+ Add filter" toggles the popover closed again', async () => {
+    const { user } = setup();
+    const addButton = screen.getByRole('button', { name: '+ Add filter' });
+
+    await user.click(addButton);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    await user.click(addButton);
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
   it('closes the popover with Escape without changing anything', async () => {
     const { onChange, user } = setup();
 

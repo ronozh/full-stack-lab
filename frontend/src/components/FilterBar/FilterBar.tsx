@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from 'react';
 import styles from './FilterBar.module.css';
 import {
   emptyValue,
@@ -24,6 +24,8 @@ interface FilterBarProps {
  */
 export function FilterBar({ definitions, values, onChange }: FilterBarProps) {
   const [isAdding, setIsAdding] = useState(false);
+  // Wraps the button AND the popover: a click on either is not an "outside" click.
+  const anchorRef = useRef<HTMLDivElement>(null);
 
   const active = definitions.filter((def) => isFilled(values[def.key]));
   const available = definitions.filter((def) => !isFilled(values[def.key]));
@@ -37,7 +39,7 @@ export function FilterBar({ definitions, values, onChange }: FilterBarProps) {
 
   return (
     <div className={styles.bar}>
-      <div className={styles.anchor}>
+      <div ref={anchorRef} className={styles.anchor}>
         <button
           type="button"
           className={styles.addButton}
@@ -50,6 +52,7 @@ export function FilterBar({ definitions, values, onChange }: FilterBarProps) {
         {isAdding && (
           <AddFilterPopover
             definitions={available}
+            containerRef={anchorRef}
             onApply={(key, value) => {
               onChange({ ...values, [key]: value });
               setIsAdding(false);
@@ -89,14 +92,14 @@ export function FilterBar({ definitions, values, onChange }: FilterBarProps) {
 
 interface PopoverProps {
   definitions: FilterDef[];
+  containerRef: RefObject<HTMLDivElement | null>;
   onApply: (key: string, value: FilterValue) => void;
   onClose: () => void;
 }
 
-function AddFilterPopover({ definitions, onApply, onClose }: PopoverProps) {
+function AddFilterPopover({ definitions, containerRef, onApply, onClose }: PopoverProps) {
   const [key, setKey] = useState('');
   const [value, setValue] = useState<FilterValue>('');
-  const popoverRef = useRef<HTMLDivElement>(null);
   const def = definitions.find((d) => d.key === key);
 
   // Close on Escape or on a click outside the popover. The effect subscribes to
@@ -106,7 +109,7 @@ function AddFilterPopover({ definitions, onApply, onClose }: PopoverProps) {
       if (event.key === 'Escape') onClose();
     }
     function onPointerDown(event: MouseEvent) {
-      if (!popoverRef.current?.contains(event.target as Node)) onClose();
+      if (!containerRef.current?.contains(event.target as Node)) onClose();
     }
     document.addEventListener('keydown', onKeyDown);
     document.addEventListener('mousedown', onPointerDown);
@@ -114,7 +117,7 @@ function AddFilterPopover({ definitions, onApply, onClose }: PopoverProps) {
       document.removeEventListener('keydown', onKeyDown);
       document.removeEventListener('mousedown', onPointerDown);
     };
-  }, [onClose]);
+  }, [containerRef, onClose]);
 
   function chooseFilter(nextKey: string) {
     setKey(nextKey);
@@ -123,7 +126,7 @@ function AddFilterPopover({ definitions, onApply, onClose }: PopoverProps) {
   }
 
   return (
-    <div ref={popoverRef} className={styles.popover} role="dialog" aria-label="Add filter">
+    <div className={styles.popover} role="dialog" aria-label="Add filter">
       <form
         onSubmit={(event) => {
           event.preventDefault(); // stop the browser's default full-page form submit
@@ -199,8 +202,11 @@ function ValueEditor({ def, value, onChange }: ValueEditorProps) {
   }
   // numberRange and dateRange: two inputs, either may be left empty.
   const range = value as RangeValue;
-  const inputType = def.type === 'numberRange' ? 'number' : 'date';
-  const [minLabel, maxLabel] = def.type === 'numberRange' ? ['Min', 'Max'] : ['From', 'To'];
+  const isNumber = def.type === 'numberRange';
+  const inputType = isNumber ? 'number' : 'date';
+  // min/step only make sense for numbers (step="any" allows decimals such as prices).
+  const numberProps = isNumber ? { min: 0, step: 'any' } : {};
+  const [minLabel, maxLabel] = isNumber ? ['Min', 'Max'] : ['From', 'To'];
   return (
     <div className={styles.range}>
       <Field label={minLabel}>
@@ -208,8 +214,7 @@ function ValueEditor({ def, value, onChange }: ValueEditorProps) {
           <input
             id={id}
             type={inputType}
-            min={0}
-            step="any"
+            {...numberProps}
             value={range.min}
             onChange={(e) => onChange({ ...range, min: e.target.value })}
           />
@@ -220,8 +225,7 @@ function ValueEditor({ def, value, onChange }: ValueEditorProps) {
           <input
             id={id}
             type={inputType}
-            min={0}
-            step="any"
+            {...numberProps}
             value={range.max}
             onChange={(e) => onChange({ ...range, max: e.target.value })}
           />

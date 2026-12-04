@@ -6,6 +6,8 @@ interface OffsetPaginationProps {
   page: number;
   pageSize: PageSize;
   total: number;
+  /** Disable navigation, e.g. while loading: `total` may still belong to the old filters. */
+  disabled?: boolean;
   onPageChange: (page: number) => void;
   onPageSizeChange: (pageSize: PageSize) => void;
 }
@@ -15,12 +17,13 @@ export function OffsetPagination({
   page,
   pageSize,
   total,
+  disabled = false,
   onPageChange,
   onPageSizeChange,
 }: OffsetPaginationProps) {
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
-  const isFirst = page <= 1;
-  const isLast = page >= totalPages;
+  const isFirst = disabled || page <= 1;
+  const isLast = disabled || page >= totalPages;
 
   return (
     <div className={styles.pagination}>

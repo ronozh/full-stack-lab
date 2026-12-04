@@ -22,7 +22,7 @@ const COLUMNS: ColDef<User>[] = [
   { field: 'country', headerName: 'Country' },
   {
     field: 'created_at',
-    headerName: 'Created',
+    headerName: 'Created (UTC)',
     sortingOrder: ['desc', 'asc'],
     valueFormatter: (p) => formatDateTime(p.value),
   },
@@ -53,6 +53,7 @@ export default function UsersPage() {
           page={grid.page}
           pageSize={grid.pageSize}
           total={grid.data?.total ?? 0}
+          disabled={grid.loading}
           onPageChange={grid.setPage}
           onPageSizeChange={grid.changePageSize}
         />

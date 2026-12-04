@@ -5,12 +5,21 @@ real examples we could see exactly what is common (paging, sort order, the page 
 range validation) and what is not (sort fields, filters).
 """
 
-from typing import Literal
+from datetime import date
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
 SortOrder = Literal["asc", "desc"]
 Tier = Literal["gold", "silver", "bronze"]
+
+# Input bounds. Without them, some values pass validation but crash later in the
+# database with a 500 instead of a clear 422:
+INT4_MAX = 2_147_483_647  # largest value of a PostgreSQL `integer` column (our ids)
+# Free-text filter: bounded length, and no NUL bytes (PostgreSQL text cannot store them).
+FilterText = Annotated[str, Field(max_length=100, pattern=r"^[^\x00]*$")]
+# An inclusive "to" date becomes "< to + 1 day" in SQL, so the last day must stay valid.
+DateFilter = Annotated[date, Field(le=date(9999, 12, 30))]
 
 
 class OffsetPageQuery(BaseModel):
@@ -18,7 +27,7 @@ class OffsetPageQuery(BaseModel):
 
     model_config = ConfigDict(extra="forbid")  # unknown query parameters -> 422
 
-    page: int = Field(1, ge=1)
+    page: int = Field(1, ge=1, le=1_000_000)
     page_size: int = Field(100, ge=1, le=500)
     sort_order: SortOrder = "asc"
 
