@@ -1,0 +1,42 @@
+[project]
+name = "data-grid-admin-backend"
+version = "0.1.0"
+description = "FastAPI backend for the Data Grid Admin learning project"
+requires-python = ">=3.15"
+# Exact pins (==) so every machine and container installs the same versions.
+# uv.lock additionally pins every transitive dependency.
+dependencies = [
+    "fastapi==0.165.1",
+    "uvicorn[standard]==0.55.0",
+    "sqlalchemy==2.1.9",
+    "psycopg[binary]==3.3.9",
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.4",
+    "alembic==1.20.1",
+    "faker==40.69.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "httpx2==2.18.0", # HTTP client used by FastAPI's TestClient
+    "ruff==0.17.6",
+]
+
+[tool.uv]
+package = false # this is an application, not a library to publish
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+
+[tool.ruff]
+line-length = 100
+target-version = "py315"
+extend-exclude = ["alembic/versions"]
+
+[tool.ruff.lint]
+# E/F = pycodestyle + pyflakes, I = import sorting, B = bugbear, UP = pyupgrade, SIM = simplify
+select = ["E", "F", "I", "B", "UP", "SIM"]
+# FastAPI's `Depends(...)` in default arguments is the documented pattern, not a bug.
+ignore = ["B008"]
