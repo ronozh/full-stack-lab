@@ -6,10 +6,14 @@ Alembic (the same migrations production would use) and load the small seed.
 
 import pytest
 from alembic.config import Config
+from fastapi.testclient import TestClient
 from sqlalchemy import Engine, create_engine, text
+from sqlalchemy.orm import Session
 
 from alembic import command
 from app.config import get_settings
+from app.db import get_db
+from app.main import app
 from app.seed import SCALES, seed
 
 
@@ -35,3 +39,16 @@ def engine() -> Engine:
 def seeded_engine(engine: Engine) -> Engine:
     seed(engine, SCALES["small"])
     return engine
+
+
+@pytest.fixture(scope="session")
+def client(seeded_engine: Engine) -> TestClient:
+    """A TestClient whose requests use the seeded TEST database instead of the dev one."""
+
+    def get_test_db():
+        with Session(seeded_engine) as session:
+            yield session
+
+    app.dependency_overrides[get_db] = get_test_db
+    yield TestClient(app)
+    app.dependency_overrides.pop(get_db, None)

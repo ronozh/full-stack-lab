@@ -1,0 +1,23 @@
+/* The page is a vertical flex column: title, filters, grid, pagination.
+   The grid takes all remaining height (flex: 1). */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  height: 100%;
+  padding: var(--space-6);
+}
+
+.grid {
+  flex: 1;
+  min-height: 0; /* lets a flex child shrink below its content size (the grid scrolls) */
+}
+
+.error {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}

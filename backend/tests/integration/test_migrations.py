@@ -2,6 +2,7 @@ from sqlalchemy import inspect
 
 from alembic import command
 from app.config import get_settings
+from app.seed import SCALES, seed
 from tests.integration.conftest import alembic_config
 
 
@@ -24,3 +25,5 @@ def test_migrations_downgrade_to_base_and_upgrade_again(engine):
 
     command.upgrade(cfg, "head")
     assert "transactions" in inspect(engine).get_table_names()
+
+    seed(engine, SCALES["small"])  # restore data for tests that run after this one

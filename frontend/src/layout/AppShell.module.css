@@ -1,0 +1,44 @@
+/* CSS Grid app shell. Named areas make the layout readable at a glance:
+
+   +--------------------------+
+   |          header          |
+   +-------+------------------+
+   |  nav  |       main       |
+   +-------+------------------+
+   |          footer          |
+   +--------------------------+
+*/
+.shell {
+  display: grid;
+  grid-template-areas:
+    'header header'
+    'nav    main'
+    'footer footer';
+  grid-template-columns: var(--nav-width) 1fr; /* fixed nav, main takes the rest */
+  grid-template-rows: auto 1fr auto; /* header/footer fit content, main fills */
+  height: 100vh;
+}
+
+.header {
+  grid-area: header;
+}
+
+.nav {
+  grid-area: nav;
+  display: flex; /* lets LeftNav stretch to full height */
+}
+
+.nav > * {
+  flex: 1;
+}
+
+.main {
+  grid-area: main;
+  min-width: 0; /* allow grid children to shrink (the data grid scrolls instead) */
+  min-height: 0;
+  overflow: auto;
+}
+
+.footer {
+  grid-area: footer;
+}

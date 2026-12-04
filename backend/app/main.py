@@ -2,9 +2,11 @@
 
 from fastapi import FastAPI
 
-from app.routers import health
+from app.routers import filter_options, health, products
 
 app = FastAPI(title="Data Grid Admin API", version="0.1.0")
 
 # Every router is mounted under /api so the frontend dev server can proxy one prefix.
 app.include_router(health.router, prefix="/api")
+app.include_router(products.router, prefix="/api")
+app.include_router(filter_options.router, prefix="/api")
