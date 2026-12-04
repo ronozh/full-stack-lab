@@ -10,22 +10,20 @@ from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from app.schemas.common import OffsetPage, OffsetPageQuery, check_range
+
 # The sort WHITELIST. A Literal type makes FastAPI reject anything else with a 422,
 # so user input can never pick an arbitrary column (or inject SQL) via sort_by.
 ProductSortField = Literal["id", "name", "category", "brand", "price", "created_at"]
-SortOrder = Literal["asc", "desc"]
 
 
-class ProductListQuery(BaseModel):
-    """Query-string parameters of GET /api/products, validated as one object."""
+class ProductListQuery(OffsetPageQuery):
+    """Query-string parameters of GET /api/products, validated as one object.
 
-    # Unknown parameters are an error (422) instead of being silently ignored.
-    model_config = ConfigDict(extra="forbid")
+    page, page_size and sort_order are inherited from OffsetPageQuery.
+    """
 
-    page: int = Field(1, ge=1)
-    page_size: int = Field(100, ge=1, le=500)
     sort_by: ProductSortField = "id"
-    sort_order: SortOrder = "asc"
     # Filters (all optional)
     name: str | None = None
     category: str | None = None
@@ -35,9 +33,7 @@ class ProductListQuery(BaseModel):
 
     @model_validator(mode="after")
     def check_price_range(self) -> Self:
-        low, high = self.price_min, self.price_max
-        if low is not None and high is not None and low > high:
-            raise ValueError("price_min must be less than or equal to price_max")
+        check_range(self.price_min, self.price_max, "price_min", "price_max")
         return self
 
 
@@ -53,8 +49,4 @@ class ProductOut(BaseModel):
     created_at: datetime
 
 
-class ProductPage(BaseModel):
-    items: list[ProductOut]
-    total: int  # exact number of rows matching the filters
-    page: int
-    page_size: int
+ProductPage = OffsetPage[ProductOut]

@@ -6,10 +6,11 @@ the service and router never need to know SQLAlchemy exists.
 
 from collections.abc import Sequence
 
-from sqlalchemy import ColumnElement, func, select
+from sqlalchemy import ColumnElement, select
 from sqlalchemy.orm import Session
 
 from app.models import Product
+from app.pagination import paginate_offset, sort_with_tiebreaker
 from app.schemas.products import ProductListQuery, ProductSortField
 
 # Maps each whitelisted sort field to a real column.
@@ -41,24 +42,11 @@ def build_filters(query: ProductListQuery) -> list[ColumnElement[bool]]:
 
 
 def list_products(session: Session, query: ProductListQuery) -> tuple[Sequence[Product], int]:
-    """Return one page of products plus the exact total matching the filters."""
-    conditions = build_filters(query)
-
-    # 1) Exact total: SELECT count(*) FROM products WHERE ...
-    total = session.scalar(select(func.count()).select_from(Product).where(*conditions)) or 0
-
-    # 2) The page itself: ... ORDER BY <col>, id LIMIT page_size OFFSET (page-1)*page_size
-    column = SORT_COLUMNS[query.sort_by]
-    order = (
-        (column.desc(), Product.id.desc()) if query.sort_order == "desc" else (column, Product.id)
+    """One page of products plus the exact total matching the filters."""
+    return paginate_offset(
+        session,
+        select(Product).where(*build_filters(query)),
+        order_by=sort_with_tiebreaker(SORT_COLUMNS[query.sort_by], Product.id, query.sort_order),
+        page=query.page,
+        page_size=query.page_size,
     )
-    rows = session.scalars(
-        select(Product)
-        .where(*conditions)
-        # The id tie-breaker makes the order unique. Without it, rows with equal values
-        # (e.g. same category) may swap between queries and show up on two pages.
-        .order_by(*order)
-        .limit(query.page_size)
-        .offset((query.page - 1) * query.page_size)
-    ).all()
-    return rows, total

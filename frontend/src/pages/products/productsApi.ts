@@ -1,8 +1,14 @@
 import { getJson, type QueryParams } from '../../api/client';
 import type { FilterOptions } from '../../api/filterOptions';
-import type { FilterDef, FilterValues, RangeValue } from './filterTypes';
+import type { OffsetPage, Sort } from '../../api/types';
+import {
+  rangeFilter,
+  stringFilter,
+  type FilterDef,
+  type FilterValues,
+} from '../../components/FilterBar/filterTypes';
 
-// These types mirror the backend's Pydantic schemas (backend/app/schemas/products.py).
+// Mirrors ProductOut in backend/app/schemas/products.py.
 export interface Product {
   id: number;
   name: string;
@@ -12,14 +18,8 @@ export interface Product {
   created_at: string; // ISO 8601 date-time
 }
 
-export interface ProductPage {
-  items: Product[];
-  total: number;
-  page: number;
-  page_size: number;
-}
-
 export type ProductSortField = 'id' | 'name' | 'category' | 'brand' | 'price' | 'created_at';
+export const DEFAULT_PRODUCT_SORT: Sort<ProductSortField> = { sortBy: 'id', sortOrder: 'asc' };
 
 export function productFilterDefs(options: FilterOptions): FilterDef[] {
   return [
@@ -32,16 +32,19 @@ export function productFilterDefs(options: FilterOptions): FilterDef[] {
 
 /** UI filter values -> API query parameters. */
 export function productFilterParams(filters: FilterValues): QueryParams {
-  const price = filters.price as RangeValue | undefined;
+  const price = rangeFilter(filters, 'price');
   return {
-    name: filters.name as string | undefined,
-    category: filters.category as string | undefined,
-    brand: filters.brand as string | undefined,
+    name: stringFilter(filters, 'name'),
+    category: stringFilter(filters, 'category'),
+    brand: stringFilter(filters, 'brand'),
     price_min: price?.min,
     price_max: price?.max,
   };
 }
 
-export function fetchProducts(params: QueryParams, signal?: AbortSignal): Promise<ProductPage> {
-  return getJson<ProductPage>('/api/products', params, signal);
+export function fetchProducts(
+  params: QueryParams,
+  signal?: AbortSignal,
+): Promise<OffsetPage<Product>> {
+  return getJson<OffsetPage<Product>>('/api/products', params, signal);
 }

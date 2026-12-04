@@ -1,0 +1,37 @@
+"""Schema pieces shared by every list endpoint.
+
+Extracted in Milestone 4, when Users became the SECOND endpoint needing them: with two
+real examples we could see exactly what is common (paging, sort order, the page envelope,
+range validation) and what is not (sort fields, filters).
+"""
+
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+SortOrder = Literal["asc", "desc"]
+
+
+class OffsetPageQuery(BaseModel):
+    """Base for OFFSET-paginated list queries. Subclasses add `sort_by` and their filters."""
+
+    model_config = ConfigDict(extra="forbid")  # unknown query parameters -> 422
+
+    page: int = Field(1, ge=1)
+    page_size: int = Field(100, ge=1, le=500)
+    sort_order: SortOrder = "asc"
+
+
+class OffsetPage[T](BaseModel):
+    """Generic response envelope: OffsetPage[ProductOut], OffsetPage[UserOut], ..."""
+
+    items: list[T]
+    total: int  # exact number of rows matching the filters
+    page: int
+    page_size: int
+
+
+def check_range(low, high, low_name: str, high_name: str) -> None:
+    """Raise a validation error (-> HTTP 422) if both bounds are set and inverted."""
+    if low is not None and high is not None and low > high:
+        raise ValueError(f"{low_name} must be less than or equal to {high_name}")

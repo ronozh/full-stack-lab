@@ -27,3 +27,15 @@ export function formatChip(def: FilterDef, value: FilterValue): string {
   if (value.min && value.max) return `${def.label}: ${value.min} – ${value.max}`;
   return value.min ? `${def.label}: ≥ ${value.min}` : `${def.label}: ≤ ${value.max}`;
 }
+
+/** Read a text/select filter value in a type-safe way (undefined if not set). */
+export function stringFilter(filters: FilterValues, key: string): string | undefined {
+  const value = filters[key];
+  return typeof value === 'string' ? value : undefined;
+}
+
+/** Read a range filter value in a type-safe way (undefined if not set). */
+export function rangeFilter(filters: FilterValues, key: string): RangeValue | undefined {
+  const value = filters[key];
+  return typeof value === 'object' ? value : undefined;
+}

@@ -1,4 +1,4 @@
-/* The page is a vertical flex column: title, filters, grid, pagination.
+/* Every grid page uses this layout. The page is a vertical flex column: title, filters, grid, pagination.
    The grid takes all remaining height (flex: 1). */
 .page {
   display: flex;
