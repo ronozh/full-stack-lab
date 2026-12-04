@@ -6,11 +6,8 @@
 <title>Data Grid Admin — Learning Guide</title>
 <!--
   This guide is ONE self-contained HTML file: open it straight from disk in any browser.
-  Two optional extras load from a CDN when you are online:
-    - highlight.js colours the code samples,
-    - Mermaid turns the diagram text into pictures.
-  Offline you still get everything: the code is plain monospace and each diagram shows its
-  (readable) source text.
+  Diagrams are hand-drawn inline SVG, so they work offline. The only optional extra is
+  highlight.js (from a CDN) for code colours; offline the code is plain monospace.
 -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.12.0/styles/github.min.css" />
 <style>
@@ -48,7 +45,6 @@
   pre code.hljs { padding: 0; background: none; }
   .file { display: inline-block; margin: 14px 0 -8px; padding: 2px 10px; font: 12px ui-monospace, Menlo, monospace; color: var(--muted); background: var(--code-bg); border: 1px solid var(--border); border-bottom: none; border-radius: 6px 6px 0 0; }
   .file + pre { border-top-left-radius: 0; margin-top: 8px; }
-  pre.mermaid { background: #fff; text-align: center; }
   table { border-collapse: collapse; margin: 16px 0; font-size: 14.5px; }
   th, td { border: 1px solid var(--border); padding: 7px 12px; text-align: left; vertical-align: top; }
   th { background: #f7f8fa; }
@@ -62,9 +58,35 @@
   .steps { counter-reset: step; list-style: none; padding-left: 0; }
   .steps > li { counter-increment: step; position: relative; padding-left: 44px; margin: 14px 0; }
   .steps > li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--primary); color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 14px; }
-  .pyramid { display: grid; gap: 4px; justify-items: center; margin: 20px 0; }
-  .pyramid div { padding: 8px 12px; color: #fff; border-radius: 4px; text-align: center; font-size: 14px; }
   kbd { font: 12px ui-monospace, monospace; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: #fff; }
+
+  /* ---- Diagrams: hand-drawn inline SVG (no library, works offline) ---- */
+  figure.dg { margin: 28px 0 32px; max-width: 920px; }
+  figure.dg svg { display: block; width: 100%; height: auto; }
+  figure.dg figcaption { margin-top: 10px; color: var(--muted); font-size: 14.5px; max-width: 82ch; }
+  .dg text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 13px; fill: #1f2933; }
+  .dg .b { font-weight: 650; }
+  .dg .s { font-size: 11.5px; fill: #5f6b7a; }
+  .dg .m { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; }
+  .dg .c { text-anchor: middle; }
+  .dg .r { text-anchor: end; }
+  .dg .box { fill: #fff; stroke: #b8c2cf; stroke-width: 1.2; }
+  .dg .gray { fill: #f4f6f8; stroke: #b8c2cf; stroke-width: 1.2; }
+  .dg .blue { fill: #eef2fd; stroke: #3157d5; stroke-width: 1.4; }
+  .dg .green { fill: #eaf6ee; stroke: #2f9e44; stroke-width: 1.4; }
+  .dg .amber { fill: #fff5e0; stroke: #c77c00; stroke-width: 1.4; }
+  .dg .red { fill: #fdecea; stroke: #c0392b; stroke-width: 1.4; }
+  .dg .purple { fill: #f3edfc; stroke: #7a4bd1; stroke-width: 1.4; }
+  .dg .zone { fill: #fafbfc; stroke: #9aa5b4; stroke-width: 1.2; stroke-dasharray: 6 5; }
+  .dg .dashed { stroke-dasharray: 5 4; }
+  .dg .life { stroke: #c3cad4; stroke-width: 1.2; stroke-dasharray: 4 4; }
+  .dg .grid-l { stroke: #e3e7ec; stroke-width: 1; }
+  .dg .ln { fill: none; stroke: #5f6b7a; stroke-width: 1.5; marker-end: url(#arr); }
+  .dg .ln-blue { fill: none; stroke: #3157d5; stroke-width: 1.6; marker-end: url(#arr-blue); }
+  .dg .ln-green { fill: none; stroke: #2f9e44; stroke-width: 1.6; marker-end: url(#arr-green); }
+  .dg .ln-amber { fill: none; stroke: #c77c00; stroke-width: 1.6; marker-end: url(#arr-amber); }
+  .dg .ln-purple { fill: none; stroke: #7a4bd1; stroke-width: 1.6; marker-end: url(#arr-purple); }
+  .dg .plain { fill: none; stroke: #9aa5b4; stroke-width: 1.2; }
   @media (max-width: 900px) {
     nav#toc { position: static; width: auto; border-right: none; border-bottom: 1px solid var(--border); }
     main { margin-left: 0; padding: 24px 20px 80px; }
@@ -72,6 +94,15 @@
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5f6b7a"/></marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3157d5"/></marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f9e44"/></marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c77c00"/></marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7a4bd1"/></marker>
+  </defs>
+</svg>
 
 <nav id="toc" aria-label="Table of contents">
   <div class="brand">Data Grid Admin</div>
@@ -135,7 +166,7 @@ pagination footer). They use <strong>two different</strong> pagination strategie
   <li><strong>Part A</strong> builds the mental model, one concept at a time. Every concept points at the real file where it is used. Open that file next to the guide.</li>
   <li><strong>Part B</strong> is hands-on: get it running, run the tests, then add a page yourself.</li>
   <li>File paths like <code>backend/app/pagination.py</code> are relative to the repository root.</li>
-  <li>All text and code work offline. Only the diagram pictures and code colours load from a CDN; offline you see the diagram source instead.</li>
+  <li>Everything works offline, diagrams included (they are inline SVG). Only the code colours load from a CDN.</li>
 </ul>
 
 <h3>Repository map</h3>
@@ -176,23 +207,63 @@ pagination footer). They use <strong>two different</strong> pagination strategie
 Each <em>service</em> is reachable from the others by its name (<code>db</code>, <code>backend</code>, …),
 and some ports are also <em>published</em> to your machine so your browser can reach them.</p>
 
-<pre class="mermaid">flowchart LR
-  subgraph host["Your computer"]
-    browser["Browser&lt;br/&gt;localhost:5173"]
-  end
-  subgraph net["Docker Compose network: data-grid-admin_default"]
-    fe["frontend&lt;br/&gt;Vite dev server :5173&lt;br/&gt;serves React app"]
-    be["backend&lt;br/&gt;FastAPI + uvicorn :8000"]
-    db[("db&lt;br/&gt;PostgreSQL 19 :5432&lt;br/&gt;volume: pgdata")]
-    dbt[("db-test&lt;br/&gt;PostgreSQL 19&lt;br/&gt;tmpfs (RAM)")]
-    e2e["e2e (on demand)&lt;br/&gt;Playwright + Chromium"]
-  end
-  browser -- "page, JS, CSS" --&gt; fe
-  browser -- "/api/* (same origin)" --&gt; fe
-  fe -- "proxy /api to backend:8000" --&gt; be
-  be -- "SQL (psycopg)" --&gt; db
-  be -. "pytest integration tests" .-&gt; dbt
-  e2e -- "http://frontend:5173" --&gt; fe</pre>
+<figure class="dg">
+<svg viewBox="0 0 900 420" role="img" aria-label="Architecture: the browser talks only to the Vite frontend container on port 5173; Vite proxies /api to the FastAPI backend, which queries PostgreSQL. A second PostgreSQL in RAM serves integration tests, and an on-demand Playwright container drives the frontend like a user.">
+  <rect class="zone" x="10" y="60" width="190" height="300" rx="12"/>
+  <text class="s b" x="26" y="84">YOUR COMPUTER</text>
+  <rect class="blue" x="30" y="160" width="150" height="76" rx="8"/>
+  <text class="b c" x="105" y="193">Browser</text>
+  <text class="s c" x="105" y="213">runs the React app</text>
+
+  <rect class="zone" x="240" y="20" width="650" height="390" rx="12"/>
+  <text class="s b" x="256" y="44">DOCKER COMPOSE NETWORK · services reach each other by name</text>
+
+  <rect class="blue" x="290" y="160" width="180" height="76" rx="8"/>
+  <text class="b c" x="380" y="190">frontend</text>
+  <text class="c" x="380" y="208">Vite dev server</text>
+  <text class="s c" x="380" y="225">:5173</text>
+
+  <rect class="purple" x="540" y="160" width="160" height="76" rx="8"/>
+  <text class="b c" x="620" y="190">backend</text>
+  <text class="c" x="620" y="208">FastAPI + uvicorn</text>
+  <text class="s c" x="620" y="225">:8000</text>
+
+  <path class="green" d="M760 160 a60 10 0 0 1 120 0 v70 a60 10 0 0 1 -120 0 z"/>
+  <ellipse class="green" cx="820" cy="160" rx="60" ry="10"/>
+  <text class="b c" x="820" y="192">db</text>
+  <text class="c" x="820" y="210">PostgreSQL 19</text>
+  <text class="s c" x="820" y="226">volume: pgdata</text>
+
+  <path class="amber" d="M760 300 a60 10 0 0 1 120 0 v62 a60 10 0 0 1 -120 0 z"/>
+  <ellipse class="amber" cx="820" cy="300" rx="60" ry="10"/>
+  <text class="b c" x="820" y="330">db-test</text>
+  <text class="s c" x="820" y="348">in RAM (tmpfs)</text>
+
+  <rect class="purple dashed" x="290" y="305" width="180" height="60" rx="8"/>
+  <text class="b c" x="380" y="331">e2e (on demand)</text>
+  <text class="s c" x="380" y="350">Playwright + Chromium</text>
+
+  <line class="ln-blue" x1="180" y1="198" x2="287" y2="198"/>
+  <text class="s c" x="234" y="190">localhost:5173</text>
+  <text class="s c" x="234" y="216">page, JS, /api/*</text>
+
+  <line class="ln" x1="470" y1="198" x2="537" y2="198"/>
+  <text class="s c" x="505" y="190">proxy /api</text>
+
+  <line class="ln" x1="700" y1="198" x2="757" y2="198"/>
+  <text class="s c" x="729" y="190">SQL</text>
+
+  <path class="ln dashed" d="M640 236 V331 H757"/>
+  <text class="s c" x="700" y="323">integration tests</text>
+
+  <line class="ln-purple" x1="380" y1="305" x2="380" y2="239"/>
+  <text class="s" x="390" y="276">http://frontend:5173</text>
+
+  <path class="ln dashed" d="M105 160 V112 H620 V157"/>
+  <text class="s c" x="362" y="104">localhost:8000/docs · Swagger UI (optional)</text>
+</svg>
+<figcaption>Your browser only needs the frontend's port. Vite forwards <code>/api</code> to the backend, so the browser sees a single origin and no CORS setup is needed. Integration tests get their own throw-away database, and the E2E container drives the app like a real user.</figcaption>
+</figure>
 
 <ul>
   <li><strong>Browser</strong>: downloads the React app once, then only exchanges JSON with the API.</li>
@@ -209,33 +280,41 @@ and some ports are also <em>published</em> to your machine so your browser can r
 <h2>A2. Life of a request, step by step</h2>
 <p>Let's follow one click: the user is on <strong>Products</strong>, page 1, and clicks <strong>Next ›</strong>.</p>
 
-<pre class="mermaid">sequenceDiagram
-  autonumber
-  actor U as User
-  participant P as OffsetPagination
-  participant H as useOffsetGrid / useApiData
-  participant C as api/client.ts (fetch)
-  participant V as Vite proxy
-  participant R as Router (FastAPI)
-  participant S as ProductService
-  participant Repo as products repository
-  participant DB as PostgreSQL
-  U-&gt;&gt;P: click "Next ›"
-  P-&gt;&gt;H: onPageChange(2) → setPage(2)
-  H-&gt;&gt;H: re-render, useMemo builds new params
-  H-&gt;&gt;C: effect: fetchProducts(params, signal)
-  C-&gt;&gt;V: GET /api/products?sort_by=id&amp;sort_order=asc&amp;page=2&amp;page_size=100
-  V-&gt;&gt;R: forward to backend:8000
-  R-&gt;&gt;R: validate query → ProductListQuery (or 422)
-  R-&gt;&gt;S: Depends: get_db → Session, get_product_service
-  S-&gt;&gt;Repo: list_products(session, query)
-  Repo-&gt;&gt;DB: SELECT count(*) …  /  SELECT … ORDER BY … LIMIT 100 OFFSET 100
-  DB--&gt;&gt;Repo: rows
-  Repo--&gt;&gt;S: Product objects + total
-  S--&gt;&gt;R: OffsetPage[ProductOut]
-  R--&gt;&gt;C: 200 JSON {items, total, page, page_size}
-  C--&gt;&gt;H: setResult({params, data})
-  H--&gt;&gt;P: re-render: loading=false, grid gets rowData, "Page 2 of 10"</pre>
+<figure class="dg">
+<svg viewBox="0 0 900 530" role="img" aria-label="Sequence of one click on Next: React updates state and fetches; Vite proxies to FastAPI, which validates, opens a session and runs the repository; PostgreSQL returns rows; JSON flows back and React re-renders.">
+  <rect class="blue" x="25" y="16" width="170" height="44" rx="8"/><text class="b c" x="110" y="43">Browser · React</text>
+  <rect class="gray" x="250" y="16" width="160" height="44" rx="8"/><text class="b c" x="330" y="43">Vite proxy</text>
+  <rect class="purple" x="460" y="16" width="200" height="44" rx="8"/><text class="b c" x="560" y="43">FastAPI</text>
+  <rect class="green" x="710" y="16" width="160" height="44" rx="8"/><text class="b c" x="790" y="43">PostgreSQL</text>
+  <line class="life" x1="110" y1="60" x2="110" y2="520"/>
+  <line class="life" x1="330" y1="60" x2="330" y2="520"/>
+  <line class="life" x1="560" y1="60" x2="560" y2="520"/>
+  <line class="life" x1="790" y1="60" x2="790" y2="520"/>
+
+  <rect class="blue" x="5" y="76" width="210" height="28" rx="6"/><text class="c" x="110" y="95">① click Next → onPageChange(2)</text>
+  <rect class="blue" x="5" y="112" width="210" height="28" rx="6"/><text class="c" x="110" y="131">② setPage(2) → re-render</text>
+  <rect class="blue" x="5" y="148" width="210" height="28" rx="6"/><text class="c" x="110" y="167">③ useMemo → new params</text>
+
+  <line class="ln-blue" x1="110" y1="205" x2="327" y2="205"/>
+  <text class="c" x="219" y="197">④ fetch /api/products?page=2</text>
+  <line class="ln" x1="330" y1="238" x2="557" y2="238"/>
+  <text class="c" x="444" y="230">⑤ proxy → backend:8000</text>
+
+  <rect class="purple" x="445" y="254" width="230" height="28" rx="6"/><text class="c" x="560" y="273">⑥ validate query (422 if bad)</text>
+  <rect class="purple" x="445" y="290" width="230" height="28" rx="6"/><text class="c" x="560" y="309">⑦ Depends: get_db → Session</text>
+  <rect class="purple" x="445" y="326" width="230" height="28" rx="6"/><text class="c" x="560" y="345">⑧ router → service → repository</text>
+
+  <line class="ln-purple" x1="560" y1="385" x2="787" y2="385"/>
+  <text class="c" x="674" y="377">⑨ count(*) + SELECT … OFFSET 100</text>
+  <line class="ln dashed" x1="790" y1="415" x2="563" y2="415"/>
+  <text class="s c" x="676" y="408">rows</text>
+  <line class="ln dashed" x1="560" y1="450" x2="113" y2="450"/>
+  <text class="c" x="335" y="442">⑩ 200 JSON {items, total, page, page_size}</text>
+
+  <rect class="blue" x="5" y="470" width="210" height="28" rx="6"/><text class="c" x="110" y="489">⑪ new rows + “Page 2 of 10”</text>
+</svg>
+<figcaption>One click, end to end. The circled numbers match the steps below. Blue happens in the browser, purple in the backend container, green in the database.</figcaption>
+</figure>
 
 <ol class="steps">
   <li><strong>Click → event handler.</strong> <code>frontend/src/components/Pagination/OffsetPagination.tsx</code> calls its <code>onPageChange(page + 1)</code> prop. The component does not know what that does; the page passed in <code>grid.setPage</code>.</li>
@@ -275,6 +354,50 @@ LIMIT %(param_1)s OFFSET %(param_2)s;</code></pre>
 From then on, JavaScript draws every “page” by itself. Navigating between pages does <strong>not</strong>
 download a new HTML document; it swaps components and updates the URL with the History API.</p>
 
+<figure class="dg">
+<svg viewBox="0 0 900 340" role="img" aria-label="A multi-page site downloads a full HTML page on every click. A single-page app downloads HTML and JavaScript once, then only small JSON responses.">
+  <text class="b" x="20" y="26">Traditional multi-page site</text>
+  <text class="s" x="20" y="64">Browser</text><line class="plain" x1="100" y1="60" x2="880" y2="60"/>
+  <text class="s" x="20" y="129">Server</text><line class="plain" x1="100" y1="125" x2="880" y2="125"/>
+  <text class="s c" x="190" y="48">open /products</text>
+  <text class="s c" x="450" y="48">click “Users”</text>
+  <text class="s c" x="710" y="48">click “Next”</text>
+  <line class="ln" x1="172" y1="66" x2="172" y2="122"/>
+  <line class="ln" x1="208" y1="119" x2="208" y2="63"/>
+  <rect class="amber" x="218" y="80" width="80" height="24" rx="5"/>
+  <text class="s c" x="258" y="96">whole page</text>
+  <line class="ln" x1="432" y1="66" x2="432" y2="122"/>
+  <line class="ln" x1="468" y1="119" x2="468" y2="63"/>
+  <rect class="amber" x="478" y="80" width="80" height="24" rx="5"/>
+  <text class="s c" x="518" y="96">whole page</text>
+  <line class="ln" x1="692" y1="66" x2="692" y2="122"/>
+  <line class="ln" x1="728" y1="119" x2="728" y2="63"/>
+  <rect class="amber" x="738" y="80" width="80" height="24" rx="5"/>
+  <text class="s c" x="778" y="96">whole page</text>
+  <text class="s c" x="490" y="150">every click: new HTML document, the page reloads, in-memory state is lost</text>
+
+  <text class="b" x="20" y="196">SPA (this project)</text>
+  <text class="s" x="20" y="234">Browser</text><line class="plain" x1="100" y1="230" x2="880" y2="230"/>
+  <text class="s" x="20" y="299">Server</text><line class="plain" x1="100" y1="295" x2="880" y2="295"/>
+  <text class="s c" x="190" y="218">open /</text>
+  <text class="s c" x="450" y="218">click “Users” · React Router swaps the page</text>
+  <text class="s c" x="710" y="218">click “Next”</text>
+  <line class="ln" x1="172" y1="236" x2="172" y2="292"/>
+  <line class="ln" x1="208" y1="289" x2="208" y2="233"/>
+  <rect class="blue" x="218" y="250" width="104" height="24" rx="5"/>
+  <text class="s c" x="270" y="266">index.html + JS</text>
+  <line class="ln" x1="432" y1="236" x2="432" y2="292"/>
+  <line class="ln" x1="468" y1="289" x2="468" y2="233"/>
+  <rect class="green" x="478" y="250" width="50" height="24" rx="5"/>
+  <text class="s c" x="503" y="266">JSON</text>
+  <line class="ln" x1="692" y1="236" x2="692" y2="292"/>
+  <line class="ln" x1="728" y1="289" x2="728" y2="233"/>
+  <rect class="green" x="738" y="250" width="50" height="24" rx="5"/>
+  <text class="s c" x="763" y="266">JSON</text>
+  <text class="s c" x="490" y="322">the app downloads once; after that only small JSON responses, and state survives navigation</text>
+</svg>
+<figcaption>Same three clicks, two architectures. In the SPA, a navigation is handled inside the browser and only the data is fetched.</figcaption>
+</figure>
 <table>
   <tr><th></th><th>Traditional multi-page site</th><th>SPA (this project)</th></tr>
   <tr><td>Click a link</td><td>Browser requests new HTML from the server</td><td>JS changes the URL and renders another component</td></tr>
@@ -310,14 +433,65 @@ download a new HTML document; it swaps components and updates the URL with the H
 <h3>Components and props</h3>
 <p>A component is a function that takes <strong>props</strong> (an object of inputs) and returns JSX, a description of the UI.
 Components compose: <code>ProductsPage</code> renders <code>GridPage</code>, which contains a <code>FilterBar</code>, a <code>ServerGrid</code> and an <code>OffsetPagination</code>.</p>
-<pre class="mermaid">flowchart TD
-  App --&gt; RouterProvider --&gt; AppShell
-  AppShell --&gt; Header &amp; LeftNav &amp; Footer
-  AppShell -- "Outlet" --&gt; ProductsPage
-  ProductsPage --&gt; GridPage
-  GridPage --&gt; FilterBar --&gt; AddFilterPopover --&gt; ValueEditor
-  GridPage --&gt; ServerGrid --&gt; AgGridReact
-  GridPage --&gt; OffsetPagination --&gt; PageSizeSelect</pre>
+<figure class="dg">
+<svg viewBox="0 0 900 362" role="img" aria-label="Component tree: App renders AppShell (header, left nav, footer) and, through the Outlet, ProductsPage. ProductsPage owns state through hooks and renders GridPage, which contains FilterBar, ServerGrid and OffsetPagination.">
+  <rect class="gray" x="20" y="12" width="12" height="12" rx="2"/><text class="s" x="38" y="22">layout</text>
+  <rect class="blue" x="100" y="12" width="12" height="12" rx="2"/><text class="s" x="118" y="22">page (owns state)</text>
+  <rect class="green" x="20" y="34" width="12" height="12" rx="2"/><text class="s" x="38" y="44">shared component</text>
+  <rect class="purple" x="150" y="34" width="12" height="12" rx="2"/><text class="s" x="168" y="44">hook</text>
+
+  <rect class="gray" x="375" y="18" width="150" height="44" rx="8"/>
+  <text class="b c" x="450" y="37">App</text>
+  <text class="s c" x="450" y="53">RouterProvider</text>
+
+  <line class="plain" x1="450" y1="62" x2="450" y2="78"/>
+  <rect class="gray" x="365" y="78" width="170" height="44" rx="8"/>
+  <text class="b c" x="450" y="97">AppShell</text>
+  <text class="s c" x="450" y="113">layout route</text>
+
+  <path class="plain" d="M450 122 V133 M100 133 H620 M100 133 V145 M250 133 V145 M400 133 V145 M620 133 V145"/>
+  <rect class="gray" x="35" y="145" width="130" height="44" rx="8"/>
+  <text class="b c" x="100" y="172">Header</text>
+
+  <rect class="gray" x="185" y="145" width="130" height="44" rx="8"/>
+  <text class="b c" x="250" y="164">LeftNav</text>
+  <text class="s c" x="250" y="180">from pageRegistry</text>
+
+  <rect class="gray" x="335" y="145" width="130" height="44" rx="8"/>
+  <text class="b c" x="400" y="172">Footer</text>
+
+  <rect class="blue" x="535" y="145" width="170" height="44" rx="8"/>
+  <text class="b c" x="620" y="164">ProductsPage</text>
+  <text class="s c" x="620" y="180">columns + filter defs</text>
+
+  <text class="s" x="628" y="140">&lt;Outlet /&gt;</text>
+  <line class="plain" x1="620" y1="189" x2="620" y2="232"/>
+  <path class="plain dashed" d="M560 189 V212 H270 V232"/>
+  <text class="s c" x="415" y="206">page state + fetching</text>
+  <rect class="purple" x="160" y="232" width="220" height="44" rx="8"/>
+  <text class="b c" x="270" y="251">useOffsetGrid → useApiData</text>
+  <text class="s c" x="270" y="267">useFilterOptions</text>
+
+  <rect class="green" x="535" y="232" width="170" height="44" rx="8"/>
+  <text class="b c" x="620" y="251">GridPage</text>
+  <text class="s c" x="620" y="267">title · error · layout</text>
+
+  <path class="plain" d="M620 276 V290 M430 290 H810 M430 290 V305 M620 290 V305 M810 290 V305"/>
+  <rect class="green" x="355" y="305" width="150" height="44" rx="8"/>
+  <text class="b c" x="430" y="324">FilterBar</text>
+  <text class="s c" x="430" y="340">popover · chips</text>
+
+  <rect class="green" x="545" y="305" width="150" height="44" rx="8"/>
+  <text class="b c" x="620" y="324">ServerGrid</text>
+  <text class="s c" x="620" y="340">wraps AgGridReact</text>
+
+  <rect class="green" x="730" y="305" width="160" height="44" rx="8"/>
+  <text class="b c" x="810" y="324">OffsetPagination</text>
+  <text class="s c" x="810" y="340">+ PageSizeSelect</text>
+
+</svg>
+<figcaption>The component tree of the Products page. The page is the only component with data state, which it gets from hooks. Everything below it is reused unchanged by Users and Transactions.</figcaption>
+</figure>
 <div class="file">frontend/src/components/Pagination/KeysetPagination.tsx (shortened)</div>
 <pre><code class="language-tsx">interface KeysetPaginationProps {
   hasPrev: boolean;
@@ -348,6 +522,41 @@ Never change state in place (<code>filters.name = 'x'</code>). Always pass a new
 <h3>Lifting state up</h3>
 <p>The active filters are needed in two places: the <code>FilterBar</code> (to show chips) and the request (to filter rows).
 So the state lives in their <em>common parent</em> (the page, via <code>useOffsetGrid</code>). It flows <strong>down</strong> as props, and changes flow <strong>up</strong> through callbacks:</p>
+<figure class="dg">
+<svg viewBox="0 0 900 292" role="img" aria-label="Lifting state up: ProductsPage owns filters, sort, page, page size and data. It passes values down to FilterBar, ServerGrid and OffsetPagination as props, and they report changes back up through callback props.">
+  <rect class="blue" x="60" y="20" width="780" height="96" rx="10"/>
+  <text class="b" x="80" y="46">ProductsPage · the state lives here (via useOffsetGrid)</text>
+  <rect class="box" x="80" y="62" width="110" height="30" rx="15"/><text class="c m" x="135" y="81">filters</text>
+  <rect class="box" x="200" y="62" width="110" height="30" rx="15"/><text class="c m" x="255" y="81">sort</text>
+  <rect class="box" x="320" y="62" width="110" height="30" rx="15"/><text class="c m" x="375" y="81">page</text>
+  <rect class="box" x="440" y="62" width="110" height="30" rx="15"/><text class="c m" x="495" y="81">pageSize</text>
+  <rect class="box" x="560" y="62" width="150" height="30" rx="15"/><text class="c m" x="635" y="81">data · loading</text>
+  <rect class="green" x="60" y="200" width="220" height="56" rx="8"/>
+  <text class="b c" x="170" y="224">FilterBar</text>
+  <text class="s c" x="170" y="242">shows chips, edits filters</text>
+  <line class="ln-blue" x1="146" y1="118" x2="146" y2="197"/>
+  <line class="ln-amber dashed" x1="194" y1="200" x2="194" y2="121"/>
+  <text class="r" x="138" y="164">values</text>
+  <text x="202" y="164">onChange</text>
+  <rect class="green" x="340" y="200" width="220" height="56" rx="8"/>
+  <text class="b c" x="450" y="224">ServerGrid</text>
+  <text class="s c" x="450" y="242">draws the rows</text>
+  <line class="ln-blue" x1="426" y1="118" x2="426" y2="197"/>
+  <line class="ln-amber dashed" x1="474" y1="200" x2="474" y2="121"/>
+  <text class="r" x="418" y="164">rows, loading</text>
+  <text x="482" y="164">onSortChange</text>
+  <rect class="green" x="620" y="200" width="220" height="56" rx="8"/>
+  <text class="b c" x="730" y="224">OffsetPagination</text>
+  <text class="s c" x="730" y="242">Page X of Y, buttons</text>
+  <line class="ln-blue" x1="706" y1="118" x2="706" y2="197"/>
+  <line class="ln-amber dashed" x1="754" y1="200" x2="754" y2="121"/>
+  <text class="r" x="698" y="164">page, total</text>
+  <text x="762" y="164">onPageChange</text>
+  <line class="ln-blue" x1="60" y1="279" x2="96" y2="279"/><text class="s" x="104" y="283">props flow down</text>
+  <line class="ln-amber dashed" x1="240" y1="279" x2="276" y2="279"/><text class="s" x="284" y="283">events flow up (callback props)</text>
+</svg>
+<figcaption>“Lifting state up”: the filters are needed by the FilterBar (for chips) <em>and</em> by the request (for the WHERE clause), so they live in the closest common parent. Children receive values and report changes back. None of them fetches anything.</figcaption>
+</figure>
 <pre><code class="language-tsx">// frontend/src/pages/products/ProductsPage.tsx
 &lt;FilterBar
   definitions={productFilterDefs(filterOptions)}
@@ -377,6 +586,40 @@ It runs after rendering. Its dependency array says <em>when</em> to re-run, and 
 }, [fetcher, params]);
 
 const loading = result?.params !== params;</code></pre>
+<figure class="dg">
+<svg viewBox="0 0 900 270" role="img" aria-label="Timeline: request A for page 2 starts, the user clicks again, A is aborted and request B for page 3 starts; only B's result is stored. The old rows stay visible with a loading overlay until B arrives.">
+  <line class="life" x1="200" y1="40" x2="200" y2="222"/>
+  <line class="life" x1="420" y1="40" x2="420" y2="222"/>
+  <text class="s c" x="200" y="30">click Next (page 2)</text>
+  <text class="s c" x="420" y="30">click Next again (page 3)</text>
+
+  <text class="r" x="140" y="75">request A</text>
+  <rect class="blue" x="200" y="58" width="220" height="24" rx="5"/>
+  <text class="s c" x="310" y="74">fetch page 2</text>
+  <path d="M412 62 l16 16 M428 62 l-16 16" stroke="#c0392b" stroke-width="2.5"/>
+  <text class="s" x="436" y="66">abort()</text>
+  <rect class="box dashed" x="436" y="72" width="300" height="20" rx="5"/>
+  <text class="s c" x="586" y="86">a late response would be ignored</text>
+
+  <text class="r" x="140" y="130">request B</text>
+  <rect class="blue" x="420" y="113" width="220" height="24" rx="5"/>
+  <text class="s c" x="530" y="129">fetch page 3</text>
+  <circle cx="640" cy="125" r="7" fill="#2f9e44" stroke="#fff" stroke-width="2"/>
+  <text class="s" x="654" y="129">setResult({ params: B, data })</text>
+
+  <text class="r" x="140" y="185">grid shows</text>
+  <rect class="gray" x="150" y="168" width="50" height="26" rx="5"/>
+  <text class="s c" x="175" y="185">page 1</text>
+  <rect class="amber" x="200" y="168" width="440" height="26" rx="5"/>
+  <text class="s c" x="420" y="185">page 1 rows + loading overlay · loading = (result.params !== params)</text>
+  <rect class="green" x="640" y="168" width="230" height="26" rx="5"/>
+  <text class="s c" x="755" y="185">page 3 rows · loading = false</text>
+
+  <line class="ln" x1="150" y1="238" x2="880" y2="238"/>
+  <text class="s r" x="880" y="256">time</text>
+</svg>
+<figcaption>Why <code>useApiData</code> aborts. Every change of <code>params</code> cancels the request in flight, so a slow page-2 response can never overwrite page 3. <code>loading</code> is not stored anywhere: it is true whenever the last result belongs to different params than the current ones.</figcaption>
+</figure>
 <ul>
   <li><strong>Race conditions</strong>: if the user clicks <em>Next</em> twice quickly, the first request is aborted, so a slow old response can never overwrite the newer one.</li>
   <li><strong>Derived state</strong>: <code>loading</code> is not stored. It is computed every render, which removes a whole class of “forgot to reset loading” bugs. (The React lint rule <code>react-hooks/set-state-in-effect</code> also pushes you towards this pattern.)</li>
@@ -437,6 +680,45 @@ export function rangeFilter(filters: FilterValues, key: string): RangeValue | un
 
 <h3>CSS Grid for the page frame</h3>
 <p>Grid is for <strong>two-dimensional</strong> layout (rows <em>and</em> columns). Named areas make the shell readable:</p>
+<figure class="dg">
+<svg viewBox="0 0 900 392" role="img" aria-label="The app shell is a CSS grid with areas header, nav, main and footer. Inside main, GridPage is a vertical flex column whose grid wrapper takes the leftover height.">
+  <text class="s c" x="145" y="30">var(--nav-width)</text>
+  <text class="s c" x="425" y="30">1fr (the rest)</text>
+  <path class="plain" d="M70 40 V34 H220 V40 M220 34 H630 V40"/>
+  <text class="s r" x="60" y="75">auto</text>
+  <text class="s r" x="60" y="214">1fr</text>
+  <text class="s r" x="60" y="355">auto</text>
+
+  <rect class="gray" x="70" y="50" width="560" height="40"/>
+  <text class="b c" x="350" y="75">header</text>
+  <rect class="gray" x="70" y="90" width="150" height="240"/>
+  <text class="b c" x="145" y="205">nav</text>
+  <text class="s c" x="145" y="223">LeftNav</text>
+  <rect class="box" x="220" y="90" width="410" height="240"/>
+  <text class="s" x="230" y="106">main → GridPage (flex column)</text>
+  <rect class="box" x="236" y="114" width="378" height="22" rx="4"/><text class="s" x="246" y="129">h1 · Products</text>
+  <rect class="box" x="236" y="142" width="378" height="24" rx="4"/><text class="s" x="246" y="158">FilterBar</text>
+  <rect class="blue" x="236" y="172" width="378" height="118" rx="4"/>
+  <text class="b c" x="425" y="226">ServerGrid</text>
+  <text class="s c" x="425" y="244">flex: 1; min-height: 0 → takes the leftover height</text>
+  <rect class="box" x="236" y="296" width="378" height="24" rx="4"/><text class="s" x="246" y="312">OffsetPagination</text>
+  <rect class="gray" x="70" y="330" width="560" height="40"/>
+  <text class="b c" x="350" y="355">footer</text>
+
+  <text class="b" x="660" y="70">CSS Grid · .shell</text>
+  <text class="m" x="660" y="92">grid-template-areas:</text>
+  <text class="m" x="672" y="110">'header header'</text>
+  <text class="m" x="672" y="128" xml:space="preserve">'nav    main'</text>
+  <text class="m" x="672" y="146">'footer footer'</text>
+  <line class="plain dashed" x1="616" y1="231" x2="652" y2="231"/>
+  <text class="b" x="660" y="210">Flexbox · GridPage</text>
+  <text class="m" x="660" y="232">flex-direction: column</text>
+  <text class="s" x="660" y="254">title, filters and footer take</text>
+  <text class="s" x="660" y="270">their natural height; the grid</text>
+  <text class="s" x="660" y="286">gets everything that is left</text>
+</svg>
+<figcaption>Two layout tools, each where it fits best. CSS Grid places the four big regions in two dimensions. Flexbox stacks the page contents in one dimension and lets the data grid grow. Without <code>min-height: 0</code>, a 500-row grid would push the footer off the screen.</figcaption>
+</figure>
 <div class="file">frontend/src/layout/AppShell.module.css</div>
 <pre><code class="language-css">.shell {
   display: grid;
@@ -491,6 +773,41 @@ export function rangeFilter(filters: FilterValues, key: string): RangeValue | un
   <tr><td><strong>Filtering</strong></td><td>PostgreSQL</td><td>our <code>FilterBar</code> → query params → WHERE</td></tr>
   <tr><td><strong>Pagination</strong></td><td>PostgreSQL</td><td>our pagination footers → OFFSET or cursor</td></tr>
 </table>
+<figure class="dg">
+<svg viewBox="0 0 900 236" role="img" aria-label="Server-side sorting: an AG Grid header click is reported by ServerGrid, the hook updates sort and resets to page 1, the API asks PostgreSQL to ORDER BY, and AG Grid displays the returned rows without re-sorting them.">
+  <rect class="purple" x="20" y="8" width="12" height="12" rx="2"/><text class="s" x="38" y="18">AG Grid</text>
+  <rect class="blue" x="110" y="8" width="12" height="12" rx="2"/><text class="s" x="128" y="18">our React code</text>
+  <rect class="green" x="240" y="8" width="12" height="12" rx="2"/><text class="s" x="258" y="18">database</text>
+  <rect class="purple" x="20" y="34" width="190" height="60" rx="8"/>
+  <text class="b c" x="115" y="59">Header click</text>
+  <text class="s c" x="115" y="78">sortChanged event</text>
+  <rect class="blue" x="240" y="34" width="190" height="60" rx="8"/>
+  <text class="b c" x="335" y="59">ServerGrid</text>
+  <text class="s c" x="335" y="78">onSortChange({price, desc})</text>
+  <rect class="blue" x="460" y="34" width="190" height="60" rx="8"/>
+  <text class="b c" x="555" y="59">useOffsetGrid</text>
+  <text class="s c" x="555" y="78">setSort · setPage(1)</text>
+  <rect class="blue" x="680" y="34" width="200" height="60" rx="8"/>
+  <text class="b c" x="780" y="59">useApiData → fetch</text>
+  <text class="m c" x="780" y="78">sort_by=price&amp;sort_order=desc</text>
+  <line class="ln" x1="210" y1="64" x2="237" y2="64"/>
+  <line class="ln" x1="430" y1="64" x2="457" y2="64"/>
+  <line class="ln" x1="650" y1="64" x2="677" y2="64"/>
+  <line class="ln" x1="780" y1="94" x2="780" y2="155"/>
+  <rect class="green" x="680" y="158" width="200" height="60" rx="8"/>
+  <text class="b c" x="780" y="183">PostgreSQL</text>
+  <text class="m c" x="780" y="202">ORDER BY price DESC, id DESC</text>
+  <rect class="gray" x="460" y="158" width="190" height="60" rx="8"/>
+  <text class="b c" x="555" y="183">JSON</text>
+  <text class="s c" x="555" y="202">100 rows, already sorted</text>
+  <rect class="purple" x="20" y="158" width="410" height="60" rx="8"/>
+  <text class="b c" x="225" y="183">AG Grid shows the rows as given</text>
+  <text class="m c" x="225" y="202">comparator: () =&gt; 0 → no re-sort in the browser</text>
+  <line class="ln" x1="680" y1="188" x2="653" y2="188"/>
+  <line class="ln" x1="460" y1="188" x2="433" y2="188"/>
+</svg>
+<figcaption>AG Grid owns the <em>clicking</em> and the <em>arrow icon</em>; PostgreSQL owns the <em>sorting</em>. The comparator that always returns 0 keeps AG Grid from re-sorting the page in JavaScript, which would disagree with the database's collation.</figcaption>
+</figure>
 <div class="file">frontend/src/components/ServerGrid/ServerGrid.tsx</div>
 <pre><code class="language-tsx">const DEFAULT_COL_DEF: ColDef = {
   flex: 1,
@@ -519,17 +836,53 @@ function handleSortChanged(event: SortChangedEvent&lt;Row&gt;) {
 <!-- =================================================================== A8 -->
 <section id="a8">
 <h2>A8. Backend layering, and Pydantic schemas vs SQLAlchemy models</h2>
-<pre class="mermaid">flowchart TB
-  HTTP["HTTP request"] --&gt; R
-  subgraph backend/app
-    R["routers/&lt;br/&gt;parse + validate request,&lt;br/&gt;pick status code"] --&gt; S["services/&lt;br/&gt;the use case,&lt;br/&gt;ORM rows → schemas, cursors"]
-    S --&gt; Repo["repositories/&lt;br/&gt;all SQL: filters, ORDER BY,&lt;br/&gt;OFFSET / keyset"]
-    Repo --&gt; P["pagination.py&lt;br/&gt;shared helpers"]
-    Repo --&gt; M["models.py&lt;br/&gt;tables"]
-    R -.uses.-&gt; Sch["schemas/&lt;br/&gt;Pydantic contracts"]
-    S -.uses.-&gt; Sch
-  end
-  Repo --&gt; DB[("PostgreSQL")]</pre>
+<figure class="dg">
+<svg viewBox="0 0 900 420" role="img" aria-label="Backend layers: router, service, repository, PostgreSQL. API tests cover only the router with a fake service; integration tests cover the whole stack with a real database; unit tests target pure functions in the repository and pagination module.">
+  <rect class="purple" x="330" y="20" width="280" height="64" rx="8"/>
+  <text class="b c" x="470" y="45">Router</text>
+  <text class="s c" x="470" y="65">routers/products.py · HTTP, validation → 422</text>
+  <rect class="purple" x="330" y="124" width="280" height="64" rx="8"/>
+  <text class="b c" x="470" y="149">Service</text>
+  <text class="s c" x="470" y="169">services/products.py · use case, ORM → schema</text>
+  <rect class="purple" x="330" y="228" width="280" height="64" rx="8"/>
+  <text class="b c" x="470" y="253">Repository</text>
+  <text class="s c" x="470" y="273">repositories/products.py · WHERE, ORDER BY</text>
+  <path class="green" d="M400 340 a70 10 0 0 1 140 0 v52 a70 10 0 0 1 -140 0 z"/>
+  <ellipse class="green" cx="470" cy="340" rx="70" ry="10"/>
+  <text class="b c" x="470" y="376">PostgreSQL</text>
+
+  <line class="ln" x1="440" y1="84" x2="440" y2="121"/><text class="s r" x="432" y="108">ProductListQuery</text>
+  <line class="ln dashed" x1="500" y1="124" x2="500" y2="87"/><text class="s" x="508" y="108">OffsetPage[ProductOut]</text>
+  <line class="ln" x1="440" y1="188" x2="440" y2="225"/><text class="s r" x="432" y="212">query</text>
+  <line class="ln dashed" x1="500" y1="228" x2="500" y2="191"/><text class="s" x="508" y="212">rows, total</text>
+  <line class="ln" x1="440" y1="292" x2="440" y2="328"/><text class="s r" x="432" y="315">SQL</text>
+  <line class="ln dashed" x1="500" y1="330" x2="500" y2="295"/><text class="s" x="508" y="315">rows</text>
+
+  <rect class="gray" x="660" y="40" width="220" height="44" rx="8"/>
+  <text class="b c" x="770" y="59">schemas/</text><text class="s c" x="770" y="75">Pydantic contracts (in and out)</text>
+  <line class="plain dashed" x1="660" y1="56" x2="612" y2="52"/>
+  <line class="plain dashed" x1="660" y1="72" x2="612" y2="150"/>
+  <rect class="gray" x="660" y="210" width="220" height="44" rx="8"/>
+  <text class="b c" x="770" y="229">pagination.py</text><text class="s c" x="770" y="245">shared OFFSET + KEYSET helpers</text>
+  <line class="plain dashed" x1="660" y1="236" x2="612" y2="252"/>
+  <rect class="gray" x="660" y="266" width="220" height="44" rx="8"/>
+  <text class="b c" x="770" y="285">models.py</text><text class="s c" x="770" y="301">tables (SQLAlchemy ORM)</text>
+  <line class="plain dashed" x1="660" y1="284" x2="612" y2="272"/>
+
+  <rect class="amber" x="20" y="22" width="200" height="60" rx="8"/>
+  <text class="b c" x="120" y="46">API tests</text><text class="s c" x="120" y="64">TestClient + FAKE service</text>
+  <path class="plain" d="M310 20 H300 V84 H310" stroke-width="2"/>
+  <line class="plain" x1="220" y1="52" x2="298" y2="52"/>
+  <rect class="blue" x="20" y="126" width="200" height="60" rx="8"/>
+  <text class="b c" x="120" y="150">Integration tests</text><text class="s c" x="120" y="168">whole stack, real db-test</text>
+  <path class="plain" d="M290 20 H280 V400 H290" stroke-width="2"/>
+  <line class="plain" x1="220" y1="156" x2="278" y2="156"/>
+  <rect class="green" x="20" y="230" width="200" height="60" rx="8"/>
+  <text class="b c" x="120" y="254">Unit tests</text><text class="s c" x="120" y="272">build_filters, cursors, math</text>
+  <line class="ln" x1="220" y1="260" x2="327" y2="260"/>
+</svg>
+<figcaption>Each layer has one job, and the boundaries between them are where tests plug in. API tests swap the service for a fake (no database needed). Integration tests run everything against a real PostgreSQL. Unit tests call the pure functions directly.</figcaption>
+</figure>
 <table>
   <tr><th>Layer</th><th>Knows about</th><th>Does NOT know about</th><th>Example</th></tr>
   <tr><td>Router</td><td>HTTP: paths, query params, status codes</td><td>SQL</td><td><code>routers/transactions.py</code></td></tr>
@@ -610,6 +963,42 @@ This is how every database (yours, a teammate's, the test DB, production) gets e
   <li><code>backend/alembic/env.py</code>: connects to <code>DATABASE_URL</code> (from <code>app.config</code>) and points <code>target_metadata</code> at <code>Base.metadata</code>, which contains every model.</li>
   <li><code>backend/alembic/versions/20261204_f55f6fe48103_create_users_products_transactions.py</code>: the first migration (tables, CHECK constraints, FKs, all five transaction indexes).</li>
 </ul>
+<figure class="dg">
+<svg viewBox="0 0 900 272" role="img" aria-label="Alembic workflow: edit models, autogenerate a migration, review it, apply it with upgrade head. Revisions form a chain from base; upgrade moves forward, downgrade moves back, and the database records its current revision in alembic_version.">
+  <rect class="blue" x="20" y="20" width="185" height="60" rx="8"/>
+  <text class="b c" x="112" y="45">1 · edit models.py</text>
+  <text class="m c" x="112" y="64">class Review(Base): …</text>
+  <rect class="gray" x="245" y="20" width="185" height="60" rx="8"/>
+  <text class="b c" x="337" y="45">2 · autogenerate</text>
+  <text class="m c" x="337" y="64">revision --autogenerate</text>
+  <rect class="amber" x="470" y="20" width="185" height="60" rx="8"/>
+  <text class="b c" x="562" y="45">3 · READ the file</text>
+  <text class="m c" x="562" y="64">versions/…_add_reviews.py</text>
+  <rect class="green" x="695" y="20" width="185" height="60" rx="8"/>
+  <text class="b c" x="787" y="45">4 · apply</text>
+  <text class="m c" x="787" y="64">alembic upgrade head</text>
+  <line class="ln" x1="205" y1="50" x2="242" y2="50"/>
+  <line class="ln" x1="430" y1="50" x2="467" y2="50"/>
+  <line class="ln" x1="655" y1="50" x2="692" y2="50"/>
+
+  <text class="s" x="20" y="132">Revision chain: each file names its parent in down_revision</text>
+  <rect class="gray" x="20" y="150" width="140" height="60" rx="8"/>
+  <text class="b c" x="90" y="176">base</text><text class="s c" x="90" y="194">empty database</text>
+  <rect class="green" x="250" y="150" width="230" height="60" rx="8"/>
+  <text class="b c m" x="365" y="176">f55f6fe48103</text><text class="s c" x="365" y="194">users, products, transactions</text>
+  <rect class="box dashed" x="570" y="150" width="180" height="60" rx="8"/>
+  <text class="b c" x="660" y="176">your next one</text><text class="s c" x="660" y="194">e.g. add reviews</text>
+  <line class="ln-green" x1="160" y1="168" x2="247" y2="168"/><text class="s c" x="204" y="161">upgrade</text>
+  <line class="ln dashed" x1="250" y1="194" x2="163" y2="194"/><text class="s c" x="206" y="212">downgrade</text>
+  <line class="ln-green dashed" x1="480" y1="168" x2="567" y2="168"/><text class="s c" x="524" y="161">upgrade</text>
+  <line class="ln dashed" x1="570" y1="194" x2="483" y2="194"/><text class="s c" x="526" y="212">downgrade</text>
+  <rect class="purple" x="780" y="150" width="100" height="60" rx="8"/>
+  <text class="s c" x="830" y="172">DB remembers</text><text class="m c" x="830" y="192">alembic_version</text>
+  <path class="plain dashed" d="M830 210 V240 H365 V212"/>
+  <text class="s c" x="600" y="256">“you are here”</text>
+</svg>
+<figcaption>Top: the everyday loop. Step 3 is not optional, because autogenerate is a first draft. Bottom: migrations form a chain, and the database stores which link it is on, so <code>upgrade head</code> knows exactly which scripts still need to run.</figcaption>
+</figure>
 <h3>The everyday workflow</h3>
 <pre><code class="language-bash"># 1. change a model in backend/app/models.py
 # 2. let Alembic diff models vs the live DB and write a draft migration
@@ -643,6 +1032,69 @@ docker compose run --rm backend alembic current</code></pre>
   <tr><td><strong>Profiles</strong></td><td><code>e2e</code> has <code>profiles: ["e2e"]</code>, so plain <code>docker compose up</code> skips it</td></tr>
   <tr><td><strong>Variable substitution</strong></td><td><code>${POSTGRES_USER}</code> comes from <code>.env</code>, and <code>${VAR:?message}</code> fails loudly if it is missing</td></tr>
 </table>
+<figure class="dg">
+<svg viewBox="0 0 900 440" role="img" aria-label="Storage: your backend, frontend and e2e folders are bind-mounted into the containers for hot reload; node_modules and the database live in Docker named volumes; the test database lives in RAM.">
+  <text class="s b" x="20" y="22">YOUR FOLDERS</text>
+  <text class="s b" x="330" y="22">CONTAINERS</text>
+  <text class="s b" x="690" y="22">DOCKER-MANAGED STORAGE</text>
+  <rect class="box" x="330" y="36" width="270" height="74" rx="8"/>
+  <text class="b" x="345" y="56">backend</text>
+  <text class="m" x="345" y="78">/app</text>
+  <text class="m s" x="345" y="98">/opt/venv  (inside the image)</text>
+
+  <rect class="box" x="330" y="126" width="270" height="74" rx="8"/>
+  <text class="b" x="345" y="146">frontend</text>
+  <text class="m" x="345" y="168">/app</text>
+  <text class="m" x="345" y="188">/app/node_modules</text>
+
+  <rect class="box" x="330" y="216" width="270" height="74" rx="8"/>
+  <text class="b" x="345" y="236">e2e (on demand)</text>
+  <text class="m" x="345" y="258">/e2e</text>
+  <text class="m" x="345" y="278">/e2e/node_modules</text>
+
+  <rect class="box" x="330" y="306" width="270" height="54" rx="8"/>
+  <text class="b" x="345" y="326">db</text>
+  <text class="m" x="345" y="348">/var/lib/postgresql</text>
+
+  <rect class="box" x="330" y="372" width="270" height="54" rx="8"/>
+  <text class="b" x="345" y="392">db-test</text>
+  <text class="m" x="345" y="414">/var/lib/postgresql</text>
+
+  <rect class="blue" x="20" y="57" width="200" height="34" rx="6"/>
+  <text class="m c" x="120" y="78">./backend</text>
+
+  <rect class="blue" x="20" y="147" width="200" height="34" rx="6"/>
+  <text class="m c" x="120" y="168">./frontend</text>
+
+  <rect class="blue" x="20" y="237" width="200" height="34" rx="6"/>
+  <text class="m c" x="120" y="258">./e2e</text>
+
+  <line class="ln-blue" style="marker-start:url(#arr-blue)" x1="223" y1="74" x2="327" y2="74"/>
+  <line class="ln-blue" style="marker-start:url(#arr-blue)" x1="223" y1="164" x2="327" y2="164"/>
+  <line class="ln-blue" style="marker-start:url(#arr-blue)" x1="223" y1="254" x2="327" y2="254"/>
+  <rect class="green" x="690" y="167" width="190" height="34" rx="6"/>
+  <text class="m c" x="785" y="188">frontend_node_modules</text>
+
+  <rect class="green" x="690" y="257" width="190" height="34" rx="6"/>
+  <text class="m c" x="785" y="278">e2e_node_modules</text>
+
+  <rect class="green" x="690" y="327" width="190" height="34" rx="6"/>
+  <text class="m c" x="785" y="348">pgdata</text>
+
+  <rect class="amber" x="690" y="393" width="190" height="34" rx="6"/>
+  <text class="m c" x="785" y="414">RAM (tmpfs)</text>
+
+  <line class="ln-green" x1="600" y1="184" x2="687" y2="184"/>
+  <line class="ln-green" x1="600" y1="274" x2="687" y2="274"/>
+  <line class="ln-green" x1="600" y1="344" x2="687" y2="344"/>
+  <line class="ln-amber" x1="600" y1="410" x2="687" y2="410"/>
+
+  <line class="ln-blue" x1="20" y1="330" x2="56" y2="330"/><text class="s" x="64" y="334">bind mount: your files, live</text>
+  <line class="ln-green" x1="20" y1="360" x2="56" y2="360"/><text class="s" x="64" y="364">named volume: survives down</text>
+  <line class="ln-amber" x1="20" y1="390" x2="56" y2="390"/><text class="s" x="64" y="394">tmpfs: RAM, wiped on restart</text>
+</svg>
+<figcaption>Where every byte lives. Your source code is <em>bind-mounted</em>, so an edit on your machine reaches the container instantly (hot reload). Dependencies and the dev database live in <em>named volumes</em>, which survive <code>docker compose down</code> but not <code>down -v</code>. The Python virtualenv is baked into the image, at a path the bind mount does not hide.</figcaption>
+</figure>
 <h3>Two details worth knowing</h3>
 <ul>
   <li><strong>Why is the Python virtualenv in <code>/opt/venv</code>?</strong> <code>./backend</code> is bind-mounted over <code>/app</code>, which would hide a <code>.venv</code> created there at build time (<code>backend/Dockerfile</code>, <code>UV_PROJECT_ENVIRONMENT</code>).</li>
@@ -691,6 +1143,29 @@ LIMIT 100;</code></pre>
 Execution Time: 0.079 ms</code></pre>
 <p>The same position (row 900,000) in <strong>0.08 ms</strong> instead of 450 ms. Look at <code>Index Cond</code>: PostgreSQL uses the <code>(created_at, id)</code> B-tree to <em>seek</em> directly to the boundary and reads exactly 100 rows. Page 1 and page 9,001 cost the same.</p>
 
+<figure class="dg">
+<svg viewBox="0 0 900 290" role="img" aria-label="OFFSET 900000 reads and discards 900,000 index entries before returning 100 rows, in 450 ms. Keyset seeks in the B-tree directly to the cursor position and reads only 100 rows, in 0.08 ms.">
+  <text class="m b" x="60" y="56">OFFSET 900000 LIMIT 100</text>
+  <rect class="box" x="60" y="66" width="700" height="34" rx="4"/>
+  <rect class="red" x="60" y="66" width="630" height="34" rx="4"/>
+  <text class="c" x="375" y="88">read and thrown away: 900,000 index entries</text>
+  <rect class="green" x="690" y="66" width="10" height="34"/>
+  <text class="s c" x="695" y="118">100 returned</text>
+  <text class="b" x="790" y="89">450 ms</text>
+
+  <text class="m b" x="60" y="148">WHERE (created_at, id) &lt; cursor LIMIT 100</text>
+  <rect class="box" x="60" y="166" width="700" height="34" rx="4"/>
+  <rect class="green" x="690" y="166" width="10" height="34"/>
+  <text class="s c" x="695" y="158">100 returned</text>
+  <path class="ln-green" d="M70 202 C 260 244, 520 244, 690 204"/>
+  <text class="s c" x="380" y="256">B-tree seek straight to the cursor: nothing is read on the way</text>
+  <text class="b" x="790" y="189">0.08 ms</text>
+
+  <text class="s" x="60" y="278">← newest row</text>
+  <text class="s r" x="760" y="278">oldest row →</text>
+</svg>
+<figcaption>Each bar is the <code>(created_at, id)</code> index: 1,000,000 entries in sort order. Both queries return the <em>same</em> 100 rows. OFFSET has to count its way there; keyset jumps there using the index, so its cost does not depend on how deep you are.</figcaption>
+</figure>
 <h3>Why the row-value comparison matters</h3>
 <p><code>(a, b) &lt; (x, y)</code> means <code>a &lt; x OR (a = x AND b &lt; y)</code>. Logically the two are identical, but the planner only recognises the row-value form as an index range condition:</p>
 <pre><code class="language-plaintext">-- WHERE created_at &lt; :c OR (created_at = :c AND id &lt; :i)   -- same meaning, written out
@@ -717,8 +1192,81 @@ Execution Time: 332.640 ms</code></pre>
 <p>Rules of thumb: the index must start with the <strong>sort column</strong> and end with the <strong>tie-breaker</strong>, in the same order as the <code>ORDER BY</code>. That is also why the Transactions API only allows <code>sort_by=created_at|total_amount</code>: sorting by <code>user_name</code> has no such index, and every page would need a full sort of 1M joined rows.</p>
 <p><strong>Why a tie-breaker at all?</strong> If 30 transactions have <code>total_amount = 99.80</code> and a page ends in the middle of them, “rows after 99.80” would skip the rest, and “rows ≥ 99.80” would repeat some. <code>(total_amount, id)</code> is unique, so the boundary is exact. The same applies to OFFSET: without <code>ORDER BY …, id</code>, rows with equal values can come back in a different order on each query, and appear on two pages or none. <code>tests/integration/test_products.py</code> and <code>test_users.py</code> sort by low-cardinality columns (category, tier) precisely to catch this.</p>
 
+<figure class="dg">
+<svg viewBox="0 0 900 340" role="img" aria-label="Page 1 ends in the middle of several rows with total 99.80. Asking for total greater than 99.80 skips ids 58 and 91; greater-or-equal repeats ids 3, 17 and 42; the row-value comparison (total, id) greater than (99.80, 42) continues exactly at id 58.">
+  <text class="s b" x="40" y="34">sorted by total_amount, id · page size 4</text>
+  <text class="m c" x="520" y="34">total &gt; 99.80</text>
+  <text class="m c" x="660" y="34">total &gt;= 99.80</text>
+  <text class="m c" x="800" y="34">(total, id) &gt; (99.80, 42)</text>
+  <rect class="blue" x="40" y="50" width="210" height="28" rx="5"/><text class="m" x="54" y="68">99.70 · id 12</text>
+  <line class="grid-l" x1="250" y1="64" x2="880" y2="64"/>
+  <rect class="blue" x="40" y="86" width="210" height="28" rx="5"/><text class="m" x="54" y="104">99.80 · id 3</text>
+  <line class="grid-l" x1="250" y1="100" x2="880" y2="100"/>
+  <rect class="amber" x="618" y="89" width="84" height="22" rx="11"/><text class="s c" x="660" y="104">again</text>
+  <rect class="blue" x="40" y="122" width="210" height="28" rx="5"/><text class="m" x="54" y="140">99.80 · id 17</text>
+  <line class="grid-l" x1="250" y1="136" x2="880" y2="136"/>
+  <rect class="amber" x="618" y="125" width="84" height="22" rx="11"/><text class="s c" x="660" y="140">again</text>
+  <rect class="blue" x="40" y="158" width="210" height="28" rx="5"/><text class="m" x="54" y="176">99.80 · id 42</text>
+  <line class="grid-l" x1="250" y1="172" x2="880" y2="172"/>
+  <rect class="amber" x="618" y="161" width="84" height="22" rx="11"/><text class="s c" x="660" y="176">again</text>
+  <rect class="box" x="40" y="194" width="210" height="28" rx="5"/><text class="m" x="54" y="212">99.80 · id 58</text>
+  <line class="grid-l" x1="250" y1="208" x2="880" y2="208"/>
+  <rect class="red" x="478" y="197" width="84" height="22" rx="11"/><text class="s c" x="520" y="212">skipped</text>
+  <rect class="green" x="618" y="197" width="84" height="22" rx="11"/><text class="s c" x="660" y="212">✓</text>
+  <rect class="green" x="758" y="197" width="84" height="22" rx="11"/><text class="s c" x="800" y="212">✓ first</text>
+  <rect class="box" x="40" y="230" width="210" height="28" rx="5"/><text class="m" x="54" y="248">99.80 · id 91</text>
+  <line class="grid-l" x1="250" y1="244" x2="880" y2="244"/>
+  <rect class="red" x="478" y="233" width="84" height="22" rx="11"/><text class="s c" x="520" y="248">skipped</text>
+  <rect class="green" x="758" y="233" width="84" height="22" rx="11"/><text class="s c" x="800" y="248">✓</text>
+  <rect class="box" x="40" y="266" width="210" height="28" rx="5"/><text class="m" x="54" y="284">99.95 · id 7</text>
+  <line class="grid-l" x1="250" y1="280" x2="880" y2="280"/>
+  <rect class="green" x="478" y="269" width="84" height="22" rx="11"/><text class="s c" x="520" y="284">✓ first</text>
+  <rect class="green" x="758" y="269" width="84" height="22" rx="11"/><text class="s c" x="800" y="284">✓</text>
+  <line x1="30" y1="190" x2="880" y2="190" stroke="#3157d5" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text class="s" x="262" y="184">▲ page 1 ends here · cursor = (99.80, 42)</text>
+  <text class="b c" x="520" y="326">loses rows</text>
+  <text class="b c" x="660" y="326">repeats rows</text>
+  <text class="b c" x="800" y="326">exact</text>
+</svg>
+<figcaption>Why every keyset needs a unique tie-breaker. Page 1 (blue) ends in the middle of four rows that all cost 99.80. Comparing only the amount either skips the rest of the tie or shows part of it again. Comparing the pair <code>(total_amount, id)</code> continues exactly where page 1 stopped.</figcaption>
+</figure>
 <h3>Moving backwards (Prev)</h3>
 <p>The response carries two cursors: <code>next_cursor</code> (the last row) and <code>prev_cursor</code> (the first row). For <em>prev</em>, the query flips both the comparison and the ORDER BY, reads the index the other way, and then reverses the rows in Python (<code>paginate_keyset</code> in <code>backend/app/pagination.py</code>):</p>
+<figure class="dg">
+<svg viewBox="0 0 900 296" role="img" aria-label="The current page has prev_cursor at its first row and next_cursor at its last row. Next reads forward past next_cursor, six rows including one peek row that proves another page exists. Prev reads backwards from prev_cursor in ascending order, then reverses the rows.">
+  <line class="ln" x1="60" y1="40" x2="840" y2="40"/>
+  <text class="s c" x="450" y="30">display order: newest → oldest   (ORDER BY created_at DESC, id DESC)</text>
+  <text class="s c" x="178" y="100">previous page</text>
+  <text class="b c" x="428" y="100">current page</text>
+  <text class="s c" x="678" y="100">next page</text>
+  <text class="s c" x="828" y="100">peek</text>
+  <rect class="box" x="55" y="110" width="46" height="44" rx="5"/>
+  <rect class="box" x="105" y="110" width="46" height="44" rx="5"/>
+  <rect class="box" x="155" y="110" width="46" height="44" rx="5"/>
+  <rect class="box" x="205" y="110" width="46" height="44" rx="5"/>
+  <rect class="box" x="255" y="110" width="46" height="44" rx="5"/>
+  <rect class="blue" x="305" y="110" width="46" height="44" rx="5"/>
+  <rect class="blue" x="355" y="110" width="46" height="44" rx="5"/>
+  <rect class="blue" x="405" y="110" width="46" height="44" rx="5"/>
+  <rect class="blue" x="455" y="110" width="46" height="44" rx="5"/>
+  <rect class="blue" x="505" y="110" width="46" height="44" rx="5"/>
+  <rect class="box" x="555" y="110" width="46" height="44" rx="5"/>
+  <rect class="box" x="605" y="110" width="46" height="44" rx="5"/>
+  <rect class="box" x="655" y="110" width="46" height="44" rx="5"/>
+  <rect class="box" x="705" y="110" width="46" height="44" rx="5"/>
+  <rect class="box" x="755" y="110" width="46" height="44" rx="5"/>
+  <rect class="box" x="805" y="110" width="46" height="44" rx="5" stroke-dasharray="4 3"/>
+  <text class="m b c" x="328" y="174">prev_cursor</text>
+  <text class="m b c" x="528" y="174">next_cursor</text>
+  <path class="ln-amber" d="M310 184 C 280 240, 110 240, 80 158"/>
+  <path class="ln-green" d="M546 184 C 600 240, 800 240, 828 158"/>
+  <text class="m c" x="200" y="260">Prev: WHERE (created_at, id) &gt; prev_cursor</text>
+  <text class="m c" x="200" y="278">ORDER BY … ASC LIMIT 6, then reverse</text>
+  <text class="m c" x="690" y="260">Next: WHERE (created_at, id) &lt; next_cursor</text>
+  <text class="m c" x="690" y="278">ORDER BY … DESC LIMIT 6 (5 + 1 peek)</text>
+</svg>
+<figcaption>A page of 5 rows. The response carries two cursors: the first row (for <em>Prev</em>) and the last row (for <em>Next</em>). Each query asks for one extra “peek” row; if it exists, there is another page, so the button stays enabled. <em>Prev</em> reads the index backwards and reverses the result into display order.</figcaption>
+</figure>
 <pre><code class="language-sql">-- display order is created_at DESC; going back from the first row shown:
 WHERE (created_at, id) &gt; (:first_created_at, :first_id)
 ORDER BY created_at ASC, id ASC
@@ -740,6 +1288,24 @@ Aggregate (actual time=4.931..4.934 rows=1.00 loops=1)
 Execution Time: 4.972 ms</code></pre>
 <p>Even the plain <code>SELECT count(*) FROM transactions</code> took 35.7 ms here, and only because a parallel <em>index-only</em> scan was possible. At 10M or 100M rows these numbers grow ten- and a hundredfold. Meanwhile the keyset page query stays at about 0.1 ms. So the Transactions API counts <strong>at most 10,001 rows</strong> (<code>count_capped</code>): if it sees 10,001, the UI shows “10,000+ rows”. Users rarely need the exact number of a million rows; they need “a lot”.</p>
 
+<figure class="dg">
+<svg viewBox="0 0 900 286" role="img" aria-label="Measured query times on 1,000,000 rows, log scale: OFFSET first page 1.08 ms; OFFSET at row 900,000 450 ms; keyset at row 900,000 0.08 ms; keyset written as OR/AND 333 ms; exact count with joins 73.5 ms; capped count 4.97 ms.">
+  <line class="grid-l" x1="340" y1="24" x2="340" y2="240"/><text class="s c" x="340" y="256">0.01</text>
+  <line class="grid-l" x1="436" y1="24" x2="436" y2="240"/><text class="s c" x="436" y="256">0.1</text>
+  <line class="grid-l" x1="532" y1="24" x2="532" y2="240"/><text class="s c" x="532" y="256">1</text>
+  <line class="grid-l" x1="628" y1="24" x2="628" y2="240"/><text class="s c" x="628" y="256">10</text>
+  <line class="grid-l" x1="724" y1="24" x2="724" y2="240"/><text class="s c" x="724" y="256">100</text>
+  <line class="grid-l" x1="820" y1="24" x2="820" y2="240"/><text class="s c" x="820" y="256">1,000 ms</text>
+  <g><title>OFFSET, first page: 1.1 ms</title><text class="r" x="326" y="48">OFFSET, first page</text><line class="grid-l" x1="340" y1="44" x2="820" y2="44"/><line x1="340" y1="44" x2="535.3" y2="44" stroke="#9fb3ee" stroke-width="2"/><circle cx="535.3" cy="44" r="7" fill="#3157d5" stroke="#fff" stroke-width="2"/><text class="b" x="548.3" y="48">1.1 ms</text></g>
+  <g><title>OFFSET, at row 900,000: 450 ms</title><text class="r" x="326" y="84">OFFSET, at row 900,000</text><line class="grid-l" x1="340" y1="80" x2="820" y2="80"/><line x1="340" y1="80" x2="786.7" y2="80" stroke="#9fb3ee" stroke-width="2"/><circle cx="786.7" cy="80" r="7" fill="#3157d5" stroke="#fff" stroke-width="2"/><text class="b" x="799.7" y="84">450 ms</text></g>
+  <g><title>KEYSET, at row 900,000: 0.08 ms</title><text class="r" x="326" y="120">KEYSET, at row 900,000</text><line class="grid-l" x1="340" y1="116" x2="820" y2="116"/><line x1="340" y1="116" x2="426.2" y2="116" stroke="#9fb3ee" stroke-width="2"/><circle cx="426.2" cy="116" r="7" fill="#3157d5" stroke="#fff" stroke-width="2"/><text class="b" x="439.2" y="120">0.08 ms</text></g>
+  <g><title>KEYSET written as OR / AND: 333 ms</title><text class="r" x="326" y="156">KEYSET written as OR / AND</text><line class="grid-l" x1="340" y1="152" x2="820" y2="152"/><line x1="340" y1="152" x2="774.1" y2="152" stroke="#9fb3ee" stroke-width="2"/><circle cx="774.1" cy="152" r="7" fill="#3157d5" stroke="#fff" stroke-width="2"/><text class="b" x="787.1" y="156">333 ms</text></g>
+  <g><title>exact count(*), JOINs + filter: 73.5 ms</title><text class="r" x="326" y="192">exact count(*), JOINs + filter</text><line class="grid-l" x1="340" y1="188" x2="820" y2="188"/><line x1="340" y1="188" x2="711.2" y2="188" stroke="#9fb3ee" stroke-width="2"/><circle cx="711.2" cy="188" r="7" fill="#3157d5" stroke="#fff" stroke-width="2"/><text class="b" x="724.2" y="192">73.5 ms</text></g>
+  <g><title>capped count (LIMIT 10,001): 5.0 ms</title><text class="r" x="326" y="228">capped count (LIMIT 10,001)</text><line class="grid-l" x1="340" y1="224" x2="820" y2="224"/><line x1="340" y1="224" x2="598.9" y2="224" stroke="#9fb3ee" stroke-width="2"/><circle cx="598.9" cy="224" r="7" fill="#3157d5" stroke="#fff" stroke-width="2"/><text class="b" x="611.9" y="228">5.0 ms</text></g>
+  <text class="s c" x="580" y="278">execution time (log scale: each grid line is 10× slower than the one before)</text>
+</svg>
+<figcaption>Everything measured in this section, on one log scale (hover a dot for its value). The slow queries are all ones that must visit most of the table: a deep OFFSET, a keyset written so the index can't be used, and an exact count.</figcaption>
+</figure>
 <h3>Trade-offs</h3>
 <table>
   <tr><th></th><th>OFFSET</th><th>KEYSET</th></tr>
@@ -757,12 +1323,33 @@ Execution Time: 4.972 ms</code></pre>
 <!-- =================================================================== A12 -->
 <section id="a12">
 <h2>A12. Testing pyramid and TDD with AI assistance</h2>
-<div class="pyramid" aria-label="Testing pyramid">
-  <div style="width:220px;background:#7a4bd1">E2E · Playwright · 12 tests · ~10 s</div>
-  <div style="width:360px;background:#3157d5">Integration · real PostgreSQL · 24 tests · ~1 s</div>
-  <div style="width:500px;background:#1f8f6b">API · TestClient + fake services · 38 tests · ms</div>
-  <div style="width:640px;background:#2f9e44">Unit · pure logic · 44 pytest + 29 Vitest/RTL tests · ms</div>
-</div>
+<figure class="dg">
+<svg viewBox="0 0 900 340" role="img" aria-label="Testing pyramid: 73 unit tests at the base, 38 API tests, 24 integration tests, and 12 end-to-end tests at the top. Lower layers are faster and more focused; higher layers are slower and broader.">
+  <polygon class="purple" points="380,20 380,20 455,95 305,95"/>
+  <text class="b c" x="380" y="71">E2E</text>
+  <line class="plain dashed" x1="423" y1="57" x2="690" y2="57"/>
+  <text class="b" x="700" y="54">12 tests · Playwright</text>
+  <text class="s" x="700" y="71">real browser, whole stack</text>
+  <polygon class="blue" points="305,95 455,95 530,170 230,170"/>
+  <text class="b c" x="380" y="137">Integration</text>
+  <line class="plain dashed" x1="498" y1="132" x2="690" y2="132"/>
+  <text class="b" x="700" y="129">24 tests · pytest + db-test</text>
+  <text class="s" x="700" y="146">real PostgreSQL, SQL correctness</text>
+  <polygon class="amber" points="230,170 530,170 605,245 155,245"/>
+  <text class="b c" x="380" y="212">API</text>
+  <line class="plain dashed" x1="573" y1="207" x2="690" y2="207"/>
+  <text class="b" x="700" y="204">38 tests · TestClient</text>
+  <text class="s" x="700" y="221">HTTP contract, fake services</text>
+  <polygon class="green" points="155,245 605,245 680,320 80,320"/>
+  <text class="b c" x="380" y="287">Unit</text>
+  <line class="plain dashed" x1="648" y1="282" x2="690" y2="282"/>
+  <text class="b" x="700" y="279">73 tests · pytest + Vitest</text>
+  <text class="s" x="700" y="296">pure logic and components</text>
+  <line class="ln" x1="40" y1="310" x2="40" y2="30"/>
+  <text class="s c" transform="rotate(-90 28 170)" x="28" y="170">slower · broader · fewer</text>
+</svg>
+<figcaption>Many fast, focused tests at the bottom; a few slow, end-to-end ones at the top. Each layer catches a different kind of bug, so you need all four, but in these proportions.</figcaption>
+</figure>
 <p>Many fast, focused tests at the bottom; few slow, broad ones at the top. Each layer catches a different kind of bug:</p>
 <table>
   <tr><th>Layer</th><th>Location</th><th>What it proves</th><th>Example</th></tr>
@@ -783,11 +1370,28 @@ Execution Time: 4.972 ms</code></pre>
 </ul>
 
 <h3>The TDD loop</h3>
-<pre class="mermaid">flowchart LR
-  R["RED&lt;br/&gt;write a failing test&lt;br/&gt;(run it: see it fail)"] --&gt; G["GREEN&lt;br/&gt;minimum code&lt;br/&gt;to pass"]
-  G --&gt; F["REFACTOR&lt;br/&gt;clean up,&lt;br/&gt;tests stay green"]
-  F --&gt; C["COMMIT&lt;br/&gt;test + code together"]
-  C --&gt; R</pre>
+<figure class="dg">
+<svg viewBox="0 0 900 362" role="img" aria-label="The TDD loop: RED, write a failing test; GREEN, the minimum code to pass; REFACTOR with tests staying green; COMMIT test and code together; repeat.">
+  <path class="ln" d="M530.3 70.3 A140 140 0 0 1 576.9 125.8"/>
+  <path class="ln" d="M576.9 244.2 A140 140 0 0 1 530.3 299.7"/>
+  <path class="ln" d="M369.7 299.7 A140 140 0 0 1 323.1 244.2"/>
+  <path class="ln" d="M323.1 125.8 A140 140 0 0 1 369.7 70.3"/>
+  <rect class="red" x="390" y="25" width="120" height="40" rx="20"/><text class="b c" x="450" y="50">RED</text>
+  <rect class="green" x="530" y="165" width="120" height="40" rx="20"/><text class="b c" x="590" y="190">GREEN</text>
+  <rect class="blue" x="390" y="305" width="120" height="40" rx="20"/><text class="b c" x="450" y="330">REFACTOR</text>
+  <rect class="gray" x="250" y="165" width="120" height="40" rx="20"/><text class="b c" x="310" y="190">COMMIT</text>
+  <text class="b c" x="450" y="182">one behaviour per loop</text>
+  <text class="s c" x="450" y="200">minutes, not hours</text>
+  <text x="525" y="36">write a failing test · run it · see it fail</text>
+  <text class="s" x="525" y="54">with AI: it drafts the test, you read it first</text>
+  <text x="665" y="180">minimum code to pass</text>
+  <text class="s" x="665" y="198">with AI: you run the tests yourself</text>
+  <text x="525" y="330">clean up · tests stay green</text>
+  <text class="r" x="235" y="180">test + code together</text>
+  <text class="s r" x="235" y="198">one small, reviewable commit</text>
+</svg>
+<figcaption>The loop every milestone in this repo followed. The RED step proves the test can fail. A test that has never been red may not be testing anything.</figcaption>
+</figure>
 <p>Every milestone in this repo was built this way. For example, the very first seed test caught a real bug: <code>Decimal(200) / 100</code> is <code>Decimal('2')</code>, not <code>'2.00'</code>. The extraction in Milestone 4 was a pure refactor under the existing Products tests.</p>
 
 <h3>TDD with an AI assistant</h3>
@@ -805,6 +1409,18 @@ Execution Time: 4.972 ms</code></pre>
 <!-- =================================================================== PART B -->
 <section id="b1">
 <h2>B1. Prerequisites</h2>
+<figure class="dg">
+<svg viewBox="0 0 900 100" role="img" aria-label="Setup in seven steps: clone, copy .env, make up, make migrate, make seed-small or seed-full, open the app and API docs, make test.">
+  <polygon class="blue" points="4,20 116,20 130,50 116,80 4,80 4,50"/><text class="b c" x="70" y="45">Clone</text><text class="m c" x="70" y="64">git clone</text>
+  <polygon class="blue" points="132,20 244,20 258,50 244,80 132,80 146,50"/><text class="b c" x="198" y="45">Configure</text><text class="m c" x="198" y="64">cp .env</text>
+  <polygon class="blue" points="260,20 372,20 386,50 372,80 260,80 274,50"/><text class="b c" x="326" y="45">Start</text><text class="m c" x="326" y="64">make up</text>
+  <polygon class="blue" points="388,20 500,20 514,50 500,80 388,80 402,50"/><text class="b c" x="454" y="45">Migrate</text><text class="m c" x="454" y="64">make migrate</text>
+  <polygon class="blue" points="516,20 628,20 642,50 628,80 516,80 530,50"/><text class="b c" x="582" y="45">Seed</text><text class="m c" x="582" y="64">make seed-*</text>
+  <polygon class="blue" points="644,20 756,20 770,50 756,80 644,80 658,50"/><text class="b c" x="710" y="45">Open</text><text class="m c" x="710" y="64">:5173 · /docs</text>
+  <polygon class="green" points="772,20 884,20 898,50 884,80 772,80 786,50"/><text class="b c" x="838" y="45">Test</text><text class="m c" x="838" y="64">make test</text>
+</svg>
+<figcaption>The whole of Part B at a glance: each chevron is one section, B2 to B8.</figcaption>
+</figure>
 <ul>
   <li><strong>Docker Desktop</strong> (or Docker Engine + Compose v2) running. Check: <code>docker compose version</code>. Give Docker at least 4 GB of memory.</li>
   <li><strong>git</strong> and <strong>make</strong> (preinstalled on macOS/Linux; on Windows use WSL 2).</li>
@@ -852,6 +1468,30 @@ FROM (
     FROM generate_series(1, :n_transactions)
 ) AS s
 JOIN products AS p ON p.id = s.product_id;</code></pre>
+<figure class="dg">
+<svg viewBox="0 0 900 214" role="img" aria-label="Seeding: users and products are generated in Python with Faker and sent as INSERTs; the million transactions are generated inside PostgreSQL by one INSERT ... SELECT over generate_series, so they never cross the network.">
+  <rect class="blue" x="30" y="40" width="250" height="130" rx="10"/>
+  <text class="b c" x="155" y="70">app/seed.py</text>
+  <text class="s c" x="155" y="88">backend container</text>
+  <text class="c" x="155" y="118">Faker (fixed seed)</text>
+  <text class="s c" x="155" y="136">1,000 users + 1,000 products</text>
+
+  <path class="green" d="M560 50 a150 12 0 0 1 300 0 v124 a150 12 0 0 1 -300 0 z"/>
+  <ellipse class="green" cx="710" cy="50" rx="150" ry="12"/>
+  <text class="b c" x="710" y="88">PostgreSQL</text>
+  <rect class="box" x="590" y="102" width="240" height="56" rx="6"/>
+  <text class="m c" x="710" y="124">generate_series(1, 1000000)</text>
+  <text class="s c" x="710" y="144">rows are created inside the DB</text>
+
+  <line class="ln-blue" x1="282" y1="80" x2="557" y2="80"/>
+  <text class="s c" x="420" y="72">2,000 rows as INSERTs over the network</text>
+  <line class="ln-green" x1="282" y1="135" x2="557" y2="135"/>
+  <text class="s c" x="420" y="127">1 statement · about 1 KB of SQL</text>
+  <text class="m c" x="420" y="153">INSERT … SELECT … generate_series</text>
+  <text class="s c" x="710" y="204">1,000,000 transactions in ~10 s</text>
+</svg>
+<figcaption>Two ways to insert data, chosen by size. A thousand rows are fine to send from Python. A million rows are generated where they will live, so only one short SQL statement crosses the network.</figcaption>
+</figure>
 <p>No rows travel over the network, and there are no Python objects. That is the difference between ~10 seconds and many minutes of ORM inserts.</p>
 </section>
 
@@ -894,6 +1534,38 @@ docker compose --profile e2e run --rm e2e npx playwright test users   # one spec
 <h2>B9. Walkthrough: add a 4th grid page</h2>
 <p>Let's add <strong>Reviews</strong> (users review products, ~5,000 rows, OFFSET pagination). Follow the same TDD loop, and you will touch each layer exactly once.</p>
 
+<figure class="dg">
+<svg viewBox="0 0 900 330" role="img" aria-label="Adding a Reviews page: in each layer you write a few new files (model and migration; schema, repository, service, router; API module, page and one registry line; tests) and reuse the shared pieces unchanged.">
+  <text class="s b" x="20" y="22">LAYER</text>
+  <text class="s b" x="170" y="22">YOU WRITE (new)</text>
+  <text class="s b" x="600" y="22">YOU REUSE (unchanged)</text>
+  <rect class="gray" x="20" y="34" width="130" height="62" rx="8"/>
+  <text class="b c" x="85" y="62">1–2</text><text class="s c" x="85" y="80">database</text>
+  <rect class="blue" x="170" y="34" width="410" height="62" rx="8"/>
+  <text class="m" x="186" y="60">models.py: class Review · seed.py</text><text class="m s" x="186" y="80">alembic revision --autogenerate</text>
+  <rect class="green" x="600" y="34" width="280" height="62" rx="8"/>
+  <text class="m" x="616" y="60">Base, naming convention</text><text class="m s" x="616" y="80">make migrate · make seed-*</text>
+  <rect class="gray" x="20" y="106" width="130" height="62" rx="8"/>
+  <text class="b c" x="85" y="134">3–4</text><text class="s c" x="85" y="152">backend</text>
+  <rect class="blue" x="170" y="106" width="410" height="62" rx="8"/>
+  <text class="m" x="186" y="132">schemas/ · repositories/ reviews.py</text><text class="m s" x="186" y="152">services/ · routers/ reviews.py · main.py</text>
+  <rect class="green" x="600" y="106" width="280" height="62" rx="8"/>
+  <text class="m" x="616" y="132">OffsetPageQuery, OffsetPage[T]</text><text class="m s" x="616" y="152">paginate_offset, sort_with_tiebreaker</text>
+  <rect class="gray" x="20" y="178" width="130" height="62" rx="8"/>
+  <text class="b c" x="85" y="206">5</text><text class="s c" x="85" y="224">frontend</text>
+  <rect class="blue" x="170" y="178" width="410" height="62" rx="8"/>
+  <text class="m" x="186" y="204">reviewsApi.ts · ReviewsPage.tsx</text><text class="m s" x="186" y="224">+1 line in pageRegistry.ts (route + nav)</text>
+  <rect class="green" x="600" y="178" width="280" height="62" rx="8"/>
+  <text class="m" x="616" y="204">FilterBar, ServerGrid, GridPage</text><text class="m s" x="616" y="224">OffsetPagination, useOffsetGrid</text>
+  <rect class="gray" x="20" y="250" width="130" height="62" rx="8"/>
+  <text class="b c" x="85" y="278">3, 6</text><text class="s c" x="85" y="296">tests</text>
+  <rect class="blue" x="170" y="250" width="410" height="62" rx="8"/>
+  <text class="m" x="186" y="276">unit · api · integration tests</text><text class="m s" x="186" y="296">e2e/tests/reviews.spec.ts</text>
+  <rect class="green" x="600" y="250" width="280" height="62" rx="8"/>
+  <text class="m" x="616" y="276">conftest.py fixtures (test DB)</text><text class="m s" x="616" y="296">e2e/tests/helpers.ts</text>
+</svg>
+<figcaption>What a fourth page costs. The numbers match the steps below. Most of the work is in the left column; everything on the right already exists and is already tested. That is the pay-off of extracting the shared pattern in Milestone 4.</figcaption>
+</figure>
 <h3>1. Model + migration</h3>
 <div class="file">backend/app/models.py</div>
 <pre><code class="language-python">class Review(Base):
@@ -1012,7 +1684,6 @@ export const fetchReviews = (params: QueryParams, signal?: AbortSignal) =&gt;
   <tr><td>Hot reload does not pick up changes</td><td>Check <code>make logs</code>. On some file systems file events don't cross into containers. Restart the service (<code>docker compose restart frontend</code>).</td></tr>
   <tr><td><code>alembic</code>: “Target database is not up to date” or multiple heads</td><td><code>docker compose run --rm backend alembic current</code> and <code>alembic heads</code>. Two branches made migrations from the same parent: merge them with <code>alembic merge heads</code>.</td></tr>
   <tr><td>E2E test fails</td><td>Open <code>e2e/playwright-report/index.html</code>. Each failure has an <code>error-context.md</code> and a trace (<code>npx playwright show-trace …</code>) under <code>e2e/test-results/</code>.</td></tr>
-  <tr><td>Diagrams in this guide show as text</td><td>You are offline (Mermaid loads from a CDN). The text is the diagram's source and is still readable.</td></tr>
 </table>
 </section>
 
@@ -1070,16 +1741,6 @@ docker compose run --rm --no-deps frontend &lt;cmd&gt;   # e.g. npm run typechec
     }
   }, { rootMargin: '0px 0px -75% 0px' });
   document.querySelectorAll('main section[id]').forEach((s) => observer.observe(s));
-</script>
-<script type="module">
-  // Diagrams: Mermaid turns each <pre class="mermaid"> into an SVG. Offline, the text stays.
-  try {
-    const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@12.4.1/dist/mermaid.esm.min.mjs');
-    mermaid.initialize({ startOnLoad: false, theme: 'neutral', securityLevel: 'strict' });
-    await mermaid.run({ querySelector: 'pre.mermaid' });
-  } catch (error) {
-    console.info('Mermaid not loaded (offline?) - showing diagram source instead.', error);
-  }
 </script>
 </body>
 </html>
