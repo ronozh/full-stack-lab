@@ -21,6 +21,7 @@ const COLUMNS: ColDef<Transaction>[] = [
   {
     field: 'created_at',
     headerName: 'Date',
+    minWidth: 160,
     initialSort: 'desc',
     sortingOrder: ['desc', 'asc'],
     valueFormatter: (p) => formatDateTime(p.value),

@@ -1,7 +1,7 @@
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router';
 import { AppShell } from './layout/AppShell';
 import NotFoundPage from './pages/NotFoundPage';
-import { PAGES } from './pages';
+import { PAGES } from './pageRegistry';
 
 const navItems = PAGES.map((page) => ({ to: `/${page.path}`, label: page.label }));
 

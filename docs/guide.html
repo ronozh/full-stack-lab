@@ -1,0 +1,1073 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Data Grid Admin — Learning Guide</title>
+<!--
+  This guide is ONE self-contained HTML file: open it straight from disk in any browser.
+  Two optional extras load from a CDN when you are online:
+    - highlight.js colours the code samples,
+    - Mermaid turns the diagram text into pictures.
+  Offline you still get everything: the code is plain monospace and each diagram shows its
+  (readable) source text.
+-->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.12.0/styles/github.min.css" />
+<style>
+  :root {
+    --bg: #ffffff; --text: #1f2933; --muted: #5f6b7a; --border: #e3e7ec;
+    --primary: #3157d5; --primary-soft: #eef2fd; --code-bg: #f6f8fa;
+    --note: #eef6ff; --note-border: #9cc3f5; --warn: #fff8e6; --warn-border: #f0c36d;
+    --sidebar: 300px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+  body { margin: 0; font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text); background: var(--bg); }
+  nav#toc {
+    position: fixed; inset: 0 auto 0 0; width: var(--sidebar); overflow-y: auto;
+    padding: 24px 18px 48px; background: #f7f8fa; border-right: 1px solid var(--border); font-size: 14px;
+  }
+  nav#toc .brand { font-weight: 700; font-size: 17px; margin-bottom: 4px; }
+  nav#toc .sub { color: var(--muted); font-size: 13px; margin-bottom: 18px; }
+  nav#toc h4 { margin: 20px 0 6px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  nav#toc ol { margin: 0; padding-left: 22px; }
+  nav#toc li { margin: 3px 0; }
+  nav#toc a { color: var(--text); text-decoration: none; }
+  nav#toc a:hover, nav#toc a.active { color: var(--primary); }
+  nav#toc a.active { font-weight: 600; }
+  main { margin-left: var(--sidebar); padding: 40px 56px 120px; max-width: calc(var(--sidebar) + 940px); }
+  h1 { font-size: 2.1rem; line-height: 1.2; margin: 0 0 8px; }
+  h2 { font-size: 1.6rem; margin: 64px 0 12px; padding-top: 16px; border-top: 1px solid var(--border); }
+  h3 { font-size: 1.2rem; margin: 32px 0 8px; }
+  h4 { font-size: 1rem; margin: 24px 0 6px; }
+  p, li { max-width: 78ch; }
+  a { color: var(--primary); }
+  code { font: 0.88em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+  pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  pre code.hljs { padding: 0; background: none; }
+  .file { display: inline-block; margin: 14px 0 -8px; padding: 2px 10px; font: 12px ui-monospace, Menlo, monospace; color: var(--muted); background: var(--code-bg); border: 1px solid var(--border); border-bottom: none; border-radius: 6px 6px 0 0; }
+  .file + pre { border-top-left-radius: 0; margin-top: 8px; }
+  pre.mermaid { background: #fff; text-align: center; }
+  table { border-collapse: collapse; margin: 16px 0; font-size: 14.5px; }
+  th, td { border: 1px solid var(--border); padding: 7px 12px; text-align: left; vertical-align: top; }
+  th { background: #f7f8fa; }
+  .note, .warn, .tip { padding: 12px 16px; border-radius: 8px; margin: 16px 0; max-width: 80ch; }
+  .note { background: var(--note); border-left: 4px solid var(--note-border); }
+  .warn { background: var(--warn); border-left: 4px solid var(--warn-border); }
+  .tip { background: #effaf3; border-left: 4px solid #7fcf9c; }
+  .note > :first-child, .warn > :first-child, .tip > :first-child { margin-top: 0; }
+  .note > :last-child, .warn > :last-child, .tip > :last-child { margin-bottom: 0; }
+  .lead { font-size: 1.1rem; color: var(--muted); max-width: 72ch; }
+  .steps { counter-reset: step; list-style: none; padding-left: 0; }
+  .steps > li { counter-increment: step; position: relative; padding-left: 44px; margin: 14px 0; }
+  .steps > li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--primary); color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 14px; }
+  .pyramid { display: grid; gap: 4px; justify-items: center; margin: 20px 0; }
+  .pyramid div { padding: 8px 12px; color: #fff; border-radius: 4px; text-align: center; font-size: 14px; }
+  kbd { font: 12px ui-monospace, monospace; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: #fff; }
+  @media (max-width: 900px) {
+    nav#toc { position: static; width: auto; border-right: none; border-bottom: 1px solid var(--border); }
+    main { margin-left: 0; padding: 24px 20px 80px; }
+  }
+</style>
+</head>
+<body>
+
+<nav id="toc" aria-label="Table of contents">
+  <div class="brand">Data Grid Admin</div>
+  <div class="sub">Full-stack learning guide</div>
+  <ol style="list-style:none;padding-left:0"><li><a href="#start">Start here</a></li></ol>
+  <h4>Part A — Mental model</h4>
+  <ol>
+    <li><a href="#a1">Architecture overview</a></li>
+    <li><a href="#a2">Life of a request</a></li>
+    <li><a href="#a3">SPA &amp; client-side routing</a></li>
+    <li><a href="#a4">React fundamentals</a></li>
+    <li><a href="#a5">TypeScript basics</a></li>
+    <li><a href="#a6">CSS: Grid, Flexbox, Modules, variables</a></li>
+    <li><a href="#a7">AG Grid: its job vs ours</a></li>
+    <li><a href="#a8">Backend layering &amp; schemas vs models</a></li>
+    <li><a href="#a9">Alembic migrations</a></li>
+    <li><a href="#a10">Docker Compose</a></li>
+    <li><a href="#a11">Pagination deep dive</a></li>
+    <li><a href="#a12">Testing pyramid &amp; TDD with AI</a></li>
+  </ol>
+  <h4>Part B — Step by step</h4>
+  <ol>
+    <li><a href="#b1">Prerequisites</a></li>
+    <li><a href="#b2">Clone</a></li>
+    <li><a href="#b3">Configure .env</a></li>
+    <li><a href="#b4">Start the stack</a></li>
+    <li><a href="#b5">Migrate</a></li>
+    <li><a href="#b6">Seed (small / full)</a></li>
+    <li><a href="#b7">Open the app &amp; Swagger</a></li>
+    <li><a href="#b8">Run each test layer</a></li>
+    <li><a href="#b9">Walkthrough: add a 4th grid page</a></li>
+    <li><a href="#b10">Troubleshooting</a></li>
+  </ol>
+  <h4>Appendix</h4>
+  <ol style="list-style:none;padding-left:0">
+    <li><a href="#cheatsheet">Command cheat sheet</a></li>
+    <li><a href="#history">How the project was built</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- =================================================================== START -->
+<section id="start">
+<h1>Data Grid Admin — Learning Guide</h1>
+<p class="lead">A small e-commerce admin with three server-paginated data grids. It is deliberately
+plain and conventional, so every piece can be understood on its own and extended later.</p>
+
+<p>The app has three pages that share <strong>one</strong> UX pattern (title, filter bar, grid,
+pagination footer). They use <strong>two different</strong> pagination strategies, chosen by data size:</p>
+
+<table>
+  <tr><th>Page</th><th>Rows (full seed)</th><th>Pagination</th><th>Why</th></tr>
+  <tr><td>Products</td><td>1,000</td><td>OFFSET</td><td>Small table: exact totals and “jump to page N” are cheap.</td></tr>
+  <tr><td>Users</td><td>1,000</td><td>OFFSET</td><td>Same reasoning.</td></tr>
+  <tr><td>Transactions</td><td>1,000,000</td><td>KEYSET (cursor)</td><td>Deep OFFSET pages and exact <code>count(*)</code> get slow; cursors stay fast at any depth.</td></tr>
+</table>
+
+<h3>How to read this guide</h3>
+<ul>
+  <li><strong>Part A</strong> builds the mental model, one concept at a time. Every concept points at the real file where it is used. Open that file next to the guide.</li>
+  <li><strong>Part B</strong> is hands-on: get it running, run the tests, then add a page yourself.</li>
+  <li>File paths like <code>backend/app/pagination.py</code> are relative to the repository root.</li>
+</ul>
+
+<h3>Repository map</h3>
+<pre><code class="language-plaintext">.
+├── docker-compose.yml        # the whole dev stack: db, db-test, backend, frontend, e2e
+├── Makefile                  # one-word commands: make up, make test, make seed-full, ...
+├── .env.example              # copy to .env (git-ignored)
+├── backend/                  # Python: FastAPI + SQLAlchemy + Alembic
+│   ├── app/
+│   │   ├── main.py           # FastAPI app, mounts routers under /api
+│   │   ├── config.py         # settings from environment variables (pydantic-settings)
+│   │   ├── db.py             # engine, Session, get_db dependency, Base
+│   │   ├── models.py         # SQLAlchemy ORM models = tables
+│   │   ├── pagination.py     # shared OFFSET + KEYSET helpers, cursor encode/decode
+│   │   ├── seed.py           # python -m app.seed --scale small|full
+│   │   ├── routers/          # HTTP layer
+│   │   ├── services/         # use cases
+│   │   ├── repositories/     # SQL
+│   │   └── schemas/          # Pydantic: request/response contracts
+│   ├── alembic/              # migrations
+│   └── tests/{unit,api,integration}/
+├── frontend/                 # TypeScript: React + Vite + AG Grid
+│   └── src/
+│       ├── main.tsx, App.tsx, pageRegistry.ts
+│       ├── layout/           # AppShell, Header, LeftNav, Footer
+│       ├── components/       # FilterBar, OffsetPagination, KeysetPagination, ServerGrid, GridPage
+│       ├── hooks/            # useApiData, useOffsetGrid, useKeysetGrid, useFilterOptions
+│       ├── api/              # fetch wrapper + shared API types
+│       └── pages/            # products/, users/, transactions/
+├── e2e/                      # Playwright tests (run in their own container)
+└── docs/guide.html           # this file</code></pre>
+</section>
+
+<!-- =================================================================== A1 -->
+<section id="a1">
+<h2>A1. Architecture overview</h2>
+<p>Everything runs in Docker containers on one private network that Docker Compose creates.
+Each <em>service</em> is reachable from the others by its name (<code>db</code>, <code>backend</code>, …),
+and some ports are also <em>published</em> to your machine so your browser can reach them.</p>
+
+<pre class="mermaid">flowchart LR
+  subgraph host["Your computer"]
+    browser["Browser&lt;br/&gt;localhost:5173"]
+  end
+  subgraph net["Docker Compose network: data-grid-admin_default"]
+    fe["frontend&lt;br/&gt;Vite dev server :5173&lt;br/&gt;serves React app"]
+    be["backend&lt;br/&gt;FastAPI + uvicorn :8000"]
+    db[("db&lt;br/&gt;PostgreSQL 19 :5432&lt;br/&gt;volume: pgdata")]
+    dbt[("db-test&lt;br/&gt;PostgreSQL 19&lt;br/&gt;tmpfs (RAM)")]
+    e2e["e2e (on demand)&lt;br/&gt;Playwright + Chromium"]
+  end
+  browser -- "page, JS, CSS" --&gt; fe
+  browser -- "/api/* (same origin)" --&gt; fe
+  fe -- "proxy /api to backend:8000" --&gt; be
+  be -- "SQL (psycopg)" --&gt; db
+  be -. "pytest integration tests" .-&gt; dbt
+  e2e -- "http://frontend:5173" --&gt; fe</pre>
+
+<ul>
+  <li><strong>Browser</strong>: downloads the React app once, then only exchanges JSON with the API.</li>
+  <li><strong>frontend</strong> (<code>frontend/vite.config.ts</code>): in development Vite serves your TypeScript as browser-ready modules and hot-reloads on save. Its <em>proxy</em> forwards every <code>/api/…</code> request to <code>http://backend:8000</code>. The browser therefore only talks to one origin, so no CORS configuration is needed.</li>
+  <li><strong>backend</strong> (<code>backend/app/main.py</code>): FastAPI validates requests, runs the use case and returns JSON. <code>uvicorn --reload</code> restarts it when you save a Python file.</li>
+  <li><strong>db</strong>: PostgreSQL with data in the named volume <code>pgdata</code>, so it survives restarts.</li>
+  <li><strong>db-test</strong>: a second, throw-away PostgreSQL in RAM, used only by integration tests. Tests never touch your dev data.</li>
+  <li><strong>e2e</strong>: a container with Playwright and a real Chromium browser. It is only started by <code>make test-e2e</code>.</li>
+</ul>
+</section>
+
+<!-- =================================================================== A2 -->
+<section id="a2">
+<h2>A2. Life of a request, step by step</h2>
+<p>Let's follow one click: the user is on <strong>Products</strong>, page 1, and clicks <strong>Next ›</strong>.</p>
+
+<pre class="mermaid">sequenceDiagram
+  autonumber
+  actor U as User
+  participant P as OffsetPagination
+  participant H as useOffsetGrid / useApiData
+  participant C as api/client.ts (fetch)
+  participant V as Vite proxy
+  participant R as Router (FastAPI)
+  participant S as ProductService
+  participant Repo as products repository
+  participant DB as PostgreSQL
+  U-&gt;&gt;P: click "Next ›"
+  P-&gt;&gt;H: onPageChange(2) → setPage(2)
+  H-&gt;&gt;H: re-render, useMemo builds new params
+  H-&gt;&gt;C: effect: fetchProducts(params, signal)
+  C-&gt;&gt;V: GET /api/products?sort_by=id&amp;sort_order=asc&amp;page=2&amp;page_size=100
+  V-&gt;&gt;R: forward to backend:8000
+  R-&gt;&gt;R: validate query → ProductListQuery (or 422)
+  R-&gt;&gt;S: Depends: get_db → Session, get_product_service
+  S-&gt;&gt;Repo: list_products(session, query)
+  Repo-&gt;&gt;DB: SELECT count(*) …  /  SELECT … ORDER BY … LIMIT 100 OFFSET 100
+  DB--&gt;&gt;Repo: rows
+  Repo--&gt;&gt;S: Product objects + total
+  S--&gt;&gt;R: OffsetPage[ProductOut]
+  R--&gt;&gt;C: 200 JSON {items, total, page, page_size}
+  C--&gt;&gt;H: setResult({params, data})
+  H--&gt;&gt;P: re-render: loading=false, grid gets rowData, "Page 2 of 10"</pre>
+
+<ol class="steps">
+  <li><strong>Click → event handler.</strong> <code>frontend/src/components/Pagination/OffsetPagination.tsx</code> calls its <code>onPageChange(page + 1)</code> prop. The component does not know what that does; the page passed in <code>grid.setPage</code>.</li>
+  <li><strong>State update → re-render.</strong> <code>setPage(2)</code> (in <code>frontend/src/hooks/useOffsetGrid.ts</code>) tells React that state changed. React calls the page component function again.</li>
+  <li><strong>New params.</strong> During that render, <code>useMemo</code> creates a <em>new</em> params object because <code>page</code> changed:
+<pre><code class="language-ts">const params = useMemo(
+  () =&gt; ({ ...toFilterParams(filters), sort_by: sort.sortBy, sort_order: sort.sortOrder, page, page_size: pageSize }),
+  [toFilterParams, filters, sort, page, pageSize],
+);</code></pre></li>
+  <li><strong>Effect → fetch.</strong> <code>frontend/src/hooks/useApiData.ts</code> has an effect that depends on <code>params</code>. It runs after the render, aborts the previous request (if any) and calls the fetcher. <code>frontend/src/api/client.ts</code> builds the query string, skipping empty values, and calls <code>fetch</code>.</li>
+  <li><strong>Proxy.</strong> The browser sends the request to the Vite server (same origin). Vite forwards <code>/api/*</code> to <code>http://backend:8000</code>.</li>
+  <li><strong>Router.</strong> <code>backend/app/routers/products.py</code> declares <code>query: Annotated[ProductListQuery, Query()]</code>. FastAPI reads every field of that Pydantic model from the query string and validates types, ranges, the sort whitelist and unknown parameters. Anything invalid returns <strong>422</strong> before your code runs.</li>
+  <li><strong>Dependencies.</strong> <code>Depends(get_product_service)</code> asks FastAPI to call <code>get_product_service</code>, which itself depends on <code>get_db</code> (<code>backend/app/db.py</code>). That function opens one SQLAlchemy <code>Session</code> for this request and closes it afterwards.</li>
+  <li><strong>Service → repository.</strong> <code>ProductService.list_products</code> (<code>backend/app/services/products.py</code>) calls <code>repository.list_products</code> (<code>backend/app/repositories/products.py</code>). That function turns filters into WHERE conditions and calls the shared <code>paginate_offset</code> (<code>backend/app/pagination.py</code>).</li>
+  <li><strong>SQLAlchemy → SQL.</strong> The query objects compile to two SQL statements (here with <code>category=Books&amp;sort_by=price&amp;sort_order=desc</code>):
+<pre><code class="language-sql">SELECT count(*) AS count_1
+FROM (SELECT products.id, products.name, ... FROM products
+      WHERE products.category = %(category_1)s) AS anon_1;
+
+SELECT products.id, products.name, products.category, products.brand, products.price, products.created_at
+FROM products
+WHERE products.category = %(category_1)s
+ORDER BY products.price DESC, products.id DESC
+LIMIT %(param_1)s OFFSET %(param_2)s;</code></pre>
+  Values travel separately from the SQL text as <em>bind parameters</em> (<code>%(category_1)s</code>). This is why SQL injection is not possible here.</li>
+  <li><strong>Rows → schemas → JSON.</strong> The repository returns ORM <code>Product</code> objects. The service converts each one with <code>ProductOut.model_validate(row)</code> and wraps them in <code>OffsetPage</code>. FastAPI serializes that to JSON (money as a string, dates as ISO 8601).</li>
+  <li><strong>Back in React.</strong> <code>useApiData</code> stores <code>{ params, data }</code>. On the next render <code>loading</code> is <em>derived</em> as <code>result.params !== params</code>, which is now false. <code>ServerGrid</code> receives the new <code>rows</code>, and <code>OffsetPagination</code> shows “Page 2 of 10 · 1,000 rows”.</li>
+</ol>
+<div class="tip"><p>See it yourself: open the browser DevTools → <em>Network</em> tab, click <em>Next</em>, and inspect the <code>products?…</code> request and its JSON response.</p></div>
+</section>
+
+<!-- =================================================================== A3 -->
+<section id="a3">
+<h2>A3. SPA and client-side routing</h2>
+<p>A <strong>Single-Page Application</strong> loads <em>one</em> HTML document
+(<code>frontend/index.html</code>, which only contains <code>&lt;div id="root"&gt;</code>) plus a JavaScript bundle.
+From then on, JavaScript draws every “page” by itself. Navigating between pages does <strong>not</strong>
+download a new HTML document; it swaps components and updates the URL with the History API.</p>
+
+<table>
+  <tr><th></th><th>Traditional multi-page site</th><th>SPA (this project)</th></tr>
+  <tr><td>Click a link</td><td>Browser requests new HTML from the server</td><td>JS changes the URL and renders another component</td></tr>
+  <tr><td>Server returns</td><td>HTML pages</td><td>JSON data only (<code>/api/...</code>)</td></tr>
+  <tr><td>State (filters, scroll)</td><td>Lost on every navigation</td><td>Kept in memory while the app is open</td></tr>
+</table>
+
+<p>React Router does the URL → component mapping. All routes are declared in <code>frontend/src/App.tsx</code>:</p>
+<div class="file">frontend/src/App.tsx</div>
+<pre><code class="language-tsx">const router = createBrowserRouter([
+  {
+    path: '/',
+    element: &lt;AppShell navItems={navItems} /&gt;, // the layout route wraps all pages
+    children: [
+      { index: true, element: &lt;Navigate to={navItems[0]!.to} replace /&gt; }, // "/" -&gt; first page
+      ...PAGES.map(({ path, Component }) =&gt; ({ path, Component })),
+      { path: '*', Component: NotFoundPage },
+    ],
+  },
+]);</code></pre>
+<ul>
+  <li><strong>Layout route.</strong> <code>AppShell</code> (<code>frontend/src/layout/AppShell.tsx</code>) renders header, nav and footer once. Its <code>&lt;Outlet /&gt;</code> is the slot where the matching child page appears.</li>
+  <li><strong>Config-driven pages.</strong> <code>PAGES</code> comes from <code>frontend/src/pageRegistry.ts</code>. Both the routes and the left navigation are generated from that one list, so a new page is one new entry.</li>
+  <li><strong>Links.</strong> <code>&lt;NavLink&gt;</code> and <code>&lt;Link&gt;</code> render real <code>&lt;a href&gt;</code> elements, but intercept the click so no full page load happens. <code>NavLink</code> also sets <code>aria-current="page"</code> on the active link, which <code>LeftNav.module.css</code> highlights and <code>LeftNav.test.tsx</code> asserts.</li>
+  <li><strong>Deep links work</strong> because the Vite dev server answers every unknown path with <code>index.html</code> (“history API fallback”). React Router then reads the URL. A production server must be configured the same way.</li>
+</ul>
+</section>
+
+<!-- =================================================================== A4 -->
+<section id="a4">
+<h2>A4. React fundamentals as used here</h2>
+
+<h3>Components and props</h3>
+<p>A component is a function that takes <strong>props</strong> (an object of inputs) and returns JSX, a description of the UI.
+Components compose: <code>ProductsPage</code> renders <code>GridPage</code>, which contains a <code>FilterBar</code>, a <code>ServerGrid</code> and an <code>OffsetPagination</code>.</p>
+<pre class="mermaid">flowchart TD
+  App --&gt; RouterProvider --&gt; AppShell
+  AppShell --&gt; Header &amp; LeftNav &amp; Footer
+  AppShell -- "Outlet" --&gt; ProductsPage
+  ProductsPage --&gt; GridPage
+  GridPage --&gt; FilterBar --&gt; AddFilterPopover --&gt; ValueEditor
+  GridPage --&gt; ServerGrid --&gt; AgGridReact
+  GridPage --&gt; OffsetPagination --&gt; PageSizeSelect</pre>
+<div class="file">frontend/src/components/Pagination/KeysetPagination.tsx (shortened)</div>
+<pre><code class="language-tsx">interface KeysetPaginationProps {
+  hasPrev: boolean;
+  hasNext: boolean;
+  totalCapped: number;
+  isCapped: boolean;
+  onPrev: () =&gt; void;   // a callback prop: "tell me when the user wants the previous page"
+  onNext: () =&gt; void;
+  // ...
+}
+
+export function KeysetPagination({ hasPrev, hasNext, totalCapped, isCapped, onPrev, onNext }: KeysetPaginationProps) {
+  return (
+    &lt;div className={styles.pagination}&gt;
+      &lt;span&gt;{totalCapped.toLocaleString('en-US')}{isCapped ? '+' : ''} rows&lt;/span&gt;
+      &lt;button aria-label="Previous page" disabled={!hasPrev} onClick={onPrev}&gt;‹ Prev&lt;/button&gt;
+      &lt;button aria-label="Next page" disabled={!hasNext} onClick={onNext}&gt;Next ›&lt;/button&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+<p>This component is <em>presentational</em>: it holds no state and fetches nothing. That makes it trivial to test (<code>KeysetPagination.test.tsx</code>) and to reuse.</p>
+
+<h3>State</h3>
+<p><code>useState</code> gives a component memory that survives re-renders. Calling the setter schedules a re-render with the new value.
+Never change state in place (<code>filters.name = 'x'</code>). Always pass a new object (<code>setFilters({ ...filters, name: 'x' })</code>), because React notices changes by comparing object identity.
+<code>FilterBar.tsx</code>'s <code>remove()</code> copies the object before deleting a key for exactly this reason.</p>
+
+<h3>Lifting state up</h3>
+<p>The active filters are needed in two places: the <code>FilterBar</code> (to show chips) and the request (to filter rows).
+So the state lives in their <em>common parent</em> (the page, via <code>useOffsetGrid</code>). It flows <strong>down</strong> as props, and changes flow <strong>up</strong> through callbacks:</p>
+<pre><code class="language-tsx">// frontend/src/pages/products/ProductsPage.tsx
+&lt;FilterBar
+  definitions={productFilterDefs(filterOptions)}
+  values={grid.filters}          // state down
+  onChange={grid.changeFilters}  // events up
+/&gt;</code></pre>
+
+<h3>Controlled inputs</h3>
+<p>Every <code>&lt;input&gt;</code> and <code>&lt;select&gt;</code> in the filter popover is <em>controlled</em>: React state is the single source of truth for its value, and <code>onChange</code> writes back to that state.</p>
+<pre><code class="language-tsx">// frontend/src/components/FilterBar/FilterBar.tsx
+&lt;select id={id} value={key} onChange={(e) =&gt; chooseFilter(e.target.value)}&gt;</code></pre>
+
+<h3>Effects</h3>
+<p><code>useEffect</code> synchronizes a component with something <em>outside</em> React: the network, document event listeners, timers.
+It runs after rendering. Its dependency array says <em>when</em> to re-run, and the function it returns is the <em>cleanup</em>.</p>
+<div class="file">frontend/src/hooks/useApiData.ts</div>
+<pre><code class="language-ts">useEffect(() =&gt; {
+  const controller = new AbortController();
+  fetcher(params, controller.signal)
+    .then((data) =&gt; {
+      if (!controller.signal.aborted) setResult({ params, data });
+    })
+    .catch((error: Error) =&gt; {
+      if (!controller.signal.aborted) setResult({ params, error: error.message });
+    });
+  return () =&gt; controller.abort(); // cleanup runs before the next effect and on unmount
+}, [fetcher, params]);
+
+const loading = result?.params !== params;</code></pre>
+<ul>
+  <li><strong>Race conditions</strong>: if the user clicks <em>Next</em> twice quickly, the first request is aborted, so a slow old response can never overwrite the newer one.</li>
+  <li><strong>Derived state</strong>: <code>loading</code> is not stored. It is computed every render, which removes a whole class of “forgot to reset loading” bugs. (The React lint rule <code>react-hooks/set-state-in-effect</code> also pushes you towards this pattern.)</li>
+  <li><strong>StrictMode</strong> (<code>frontend/src/main.tsx</code>) runs every effect twice in development (mount → cleanup → mount) to prove the cleanup is correct. That is why you may see a cancelled request in the Network tab.</li>
+</ul>
+
+<h3>Custom hooks</h3>
+<p>A function whose name starts with <code>use</code> and which calls other hooks. This project has four:
+<code>useApiData</code> (fetch + abort + derived loading), <code>useOffsetGrid</code> and <code>useKeysetGrid</code> (page state + reset rules), and <code>useFilterOptions</code> (load dropdown values once).
+Hooks let pages share <em>behaviour</em>, the same way components let them share <em>UI</em>.</p>
+
+<h3>Rendering lists and keys</h3>
+<p><code>{active.map((def) =&gt; &lt;li key={def.key}&gt;…)}</code>: the <code>key</code> lets React match list items between renders, so removing the 2nd chip does not re-create the 3rd one.</p>
+
+<h3>Render props (one small example)</h3>
+<p><code>Field</code> in <code>FilterBar.tsx</code> receives a <em>function</em> as <code>children</code>. That lets it pass a generated id (from <code>useId()</code>) to whatever control it wraps, so <code>&lt;label htmlFor={id}&gt;</code> is linked to the input. Screen readers, Testing Library (<code>getByLabelText</code>) and Playwright (<code>getByLabel</code>) all rely on that link.</p>
+</section>
+
+<!-- =================================================================== A5 -->
+<section id="a5">
+<h2>A5. TypeScript basics used in the project</h2>
+<p>TypeScript is JavaScript plus types that are checked <em>before</em> the code runs (<code>npm run typecheck</code> → <code>tsc -b</code>). The types are erased in the browser.
+The settings live in <code>frontend/tsconfig.app.json</code> (<code>"strict": true</code>, <code>noUncheckedIndexedAccess</code>, …).</p>
+
+<table>
+  <tr><th>Feature</th><th>Where</th><th>Example</th></tr>
+  <tr><td>Interfaces for data shapes</td><td><code>pages/*/…Api.ts</code></td><td><code>interface Product { id: number; price: string; … }</code>, which mirrors the Pydantic schema</td></tr>
+  <tr><td>Union of literals</td><td><code>api/types.ts</code></td><td><code>type SortOrder = 'asc' | 'desc'</code></td></tr>
+  <tr><td>Discriminated union</td><td><code>components/FilterBar/filterTypes.ts</code></td><td><code>FilterDef</code>: checking <code>def.type === 'select'</code> lets TS know <code>def.options</code> exists</td></tr>
+  <tr><td>Generics</td><td><code>OffsetPage&lt;Row&gt;</code>, <code>ServerGrid&lt;Row&gt;</code>, <code>useApiData&lt;Params, Data&gt;</code></td><td>One definition, type-checked for every row type</td></tr>
+  <tr><td>Type from a value</td><td><code>components/Pagination/pageSizes.ts</code></td><td><code>(typeof PAGE_SIZES)[number]</code> → <code>100 | 300 | 500</code></td></tr>
+  <tr><td><code>Record&lt;K, V&gt;</code></td><td><code>FilterValues</code></td><td>an object map from string keys to values</td></tr>
+  <tr><td>Type-only imports</td><td>everywhere</td><td><code>import type { ColDef } …</code>, which is removed at build time (<code>verbatimModuleSyntax</code>)</td></tr>
+  <tr><td>Non-null assertion <code>!</code></td><td><code>main.tsx</code></td><td><code>document.getElementById('root')!</code>: “I know this exists”. Use it sparingly.</td></tr>
+</table>
+
+<div class="file">frontend/src/components/FilterBar/filterTypes.ts</div>
+<pre><code class="language-ts">export type FilterDef =
+  | { key: string; label: string; type: 'text'; inputType?: 'text' | 'number' }
+  | { key: string; label: string; type: 'select'; options: string[] }
+  | { key: string; label: string; type: 'numberRange' }
+  | { key: string; label: string; type: 'dateRange' };
+
+export type RangeValue = { min: string; max: string };
+export type FilterValue = string | RangeValue;
+
+/** Read a range filter value in a type-safe way (undefined if not set). */
+export function rangeFilter(filters: FilterValues, key: string): RangeValue | undefined {
+  const value = filters[key];
+  return typeof value === 'object' ? value : undefined; // "narrowing" with typeof
+}</code></pre>
+<div class="note"><p><strong>Types are a contract, not a guarantee.</strong> TypeScript trusts that <code>/api/products</code> really returns <code>OffsetPage&lt;Product&gt;</code>; it cannot check the server at runtime. Keep <code>frontend/src/pages/*/…Api.ts</code> in sync with <code>backend/app/schemas/</code>. The E2E tests catch drift between the two.</p></div>
+</section>
+
+<!-- =================================================================== A6 -->
+<section id="a6">
+<h2>A6. CSS: the Grid app shell, Flexbox, CSS Modules, CSS variables</h2>
+
+<h3>CSS Grid for the page frame</h3>
+<p>Grid is for <strong>two-dimensional</strong> layout (rows <em>and</em> columns). Named areas make the shell readable:</p>
+<div class="file">frontend/src/layout/AppShell.module.css</div>
+<pre><code class="language-css">.shell {
+  display: grid;
+  grid-template-areas:
+    'header header'
+    'nav    main'
+    'footer footer';
+  grid-template-columns: var(--nav-width) 1fr; /* fixed nav, main takes the rest */
+  grid-template-rows: auto 1fr auto;           /* header/footer fit content, main fills */
+  height: 100vh;
+}
+.header { grid-area: header; }
+.main   { grid-area: main; min-width: 0; min-height: 0; overflow: auto; }</code></pre>
+<p><code>1fr</code> means “one share of the remaining space”. <code>min-width: 0</code> and <code>min-height: 0</code> matter: grid and flex children default to <code>min-*: auto</code>, so they refuse to shrink below their content. A 500-row grid would otherwise push the footer off-screen.</p>
+
+<h3>Flexbox for one-dimensional rows and columns</h3>
+<ul>
+  <li><code>GridPage.module.css</code>: the page is <code>flex-direction: column</code>, and the grid wrapper has <code>flex: 1; min-height: 0</code>, so it takes every pixel left after title, filters and footer.</li>
+  <li><code>FilterBar.module.css</code>: a wrapping row of button, chips and “Clear all” (<code>flex-wrap: wrap; gap: …</code>).</li>
+  <li><code>Pagination.module.css</code>: <code>margin-left: auto</code> on the status pushes it and the buttons to the right edge.</li>
+</ul>
+
+<h3>CSS Modules</h3>
+<p>Any file named <code>*.module.css</code> is a CSS Module. Importing it gives you an object of class names:</p>
+<pre><code class="language-tsx">import styles from './FilterBar.module.css';
+&lt;li className={styles.chip}&gt;…&lt;/li&gt;   // renders class="_chip_x7d1a" (unique per file)</code></pre>
+<p>Because Vite rewrites each class to a unique name, two components can both have a <code>.chip</code> without ever clashing. Truly global styles (reset, base button and input look, variables) live in one plain file, <code>frontend/src/styles/global.css</code>, imported once in <code>main.tsx</code>.</p>
+
+<h3>CSS custom properties (variables)</h3>
+<pre><code class="language-css">/* frontend/src/styles/global.css */
+:root {
+  --color-primary: #3157d5;
+  --radius: 8px;
+  --space-2: 8px;
+  --nav-width: 220px;
+}
+/* anywhere: */
+.chip { border-radius: var(--radius); padding: var(--space-2); }</code></pre>
+<p>Design tokens are defined once. Change <code>--color-primary</code> and the header, chips, focus rings and active nav item all follow. AG Grid has its own theme parameters, so <code>frontend/src/gridTheme.ts</code> repeats the accent colour there.</p>
+</section>
+
+<!-- =================================================================== A7 -->
+<section id="a7">
+<h2>A7. AG Grid: what it does vs what we do ourselves</h2>
+<p>AG Grid Community is a powerful client-side grid. Here it is used as a <strong>display component only</strong>: the server owns the data operations.</p>
+<table>
+  <tr><th>Concern</th><th>Who does it</th><th>How</th></tr>
+  <tr><td>Rendering rows, column headers, resizing, virtual scrolling of 500 rows</td><td>AG Grid</td><td><code>&lt;AgGridReact rowData columnDefs&gt;</code></td></tr>
+  <tr><td>Sort indicator in the header, header click</td><td>AG Grid</td><td><code>sortable</code>, <code>sortingOrder</code>, <code>initialSort</code></td></tr>
+  <tr><td>Loading overlay</td><td>AG Grid</td><td><code>loading={loading}</code></td></tr>
+  <tr><td><strong>Sorting the data</strong></td><td>PostgreSQL</td><td><code>onSortChanged</code> → state → refetch with <code>sort_by</code>/<code>sort_order</code></td></tr>
+  <tr><td><strong>Filtering</strong></td><td>PostgreSQL</td><td>our <code>FilterBar</code> → query params → WHERE</td></tr>
+  <tr><td><strong>Pagination</strong></td><td>PostgreSQL</td><td>our pagination footers → OFFSET or cursor</td></tr>
+</table>
+<div class="file">frontend/src/components/ServerGrid/ServerGrid.tsx</div>
+<pre><code class="language-tsx">const DEFAULT_COL_DEF: ColDef = {
+  flex: 1,
+  minWidth: 120,
+  sortable: true,
+  sortingOrder: ['asc', 'desc'], // no "unsorted" third state
+  // The server already sorted the rows. Returning 0 ("equal") for every pair tells AG Grid
+  // to keep that order instead of re-sorting the current page in the browser.
+  comparator: () =&gt; 0,
+};
+
+function handleSortChanged(event: SortChangedEvent&lt;Row&gt;) {
+  const sorted = event.api.getColumnState().find((column) =&gt; column.sort);
+  onSortChange(sorted ? { sortBy: sorted.colId, sortOrder: sorted.sort as SortOrder } : null);
+}</code></pre>
+<ul>
+  <li><strong>Why the <code>comparator: () =&gt; 0</code> trick?</strong> With the client-side row model, AG Grid would sort the 100 rows it has in JavaScript. JS string comparison is not PostgreSQL collation, and the order would diverge. A comparator that says “all equal” makes AG Grid's (stable) sort keep the server's order, while it still draws the arrow and fires <code>sortChanged</code>.</li>
+  <li>AG Grid's own pagination and filters are simply never enabled (no <code>pagination</code> prop, no <code>filter</code> in column defs).</li>
+  <li>The column <code>field</code> doubles as the column id, which is exactly the API's <code>sort_by</code> value. On Transactions only <code>created_at</code> and <code>total_amount</code> are sortable; every other column sets <code>sortable: false</code>.</li>
+  <li>Modules: AG Grid is split into feature modules. <code>main.tsx</code> registers <code>AllCommunityModule</code> once. Only Community features are used.</li>
+  <li><code>COLUMNS</code> arrays are defined <em>outside</em> the components, so they keep the same identity between renders and AG Grid does not rebuild its columns every time.</li>
+</ul>
+<div class="note"><p>AG Grid also has a “Server-Side Row Model” that does this automatically, but it is an <em>Enterprise</em> (paid) feature. Doing it ourselves with the Community edition is also a better way to learn what is actually going on.</p></div>
+</section>
+
+<!-- =================================================================== A8 -->
+<section id="a8">
+<h2>A8. Backend layering, and Pydantic schemas vs SQLAlchemy models</h2>
+<pre class="mermaid">flowchart TB
+  HTTP["HTTP request"] --&gt; R
+  subgraph backend/app
+    R["routers/&lt;br/&gt;parse + validate request,&lt;br/&gt;pick status code"] --&gt; S["services/&lt;br/&gt;the use case,&lt;br/&gt;ORM rows → schemas, cursors"]
+    S --&gt; Repo["repositories/&lt;br/&gt;all SQL: filters, ORDER BY,&lt;br/&gt;OFFSET / keyset"]
+    Repo --&gt; P["pagination.py&lt;br/&gt;shared helpers"]
+    Repo --&gt; M["models.py&lt;br/&gt;tables"]
+    R -.uses.-&gt; Sch["schemas/&lt;br/&gt;Pydantic contracts"]
+    S -.uses.-&gt; Sch
+  end
+  Repo --&gt; DB[("PostgreSQL")]</pre>
+<table>
+  <tr><th>Layer</th><th>Knows about</th><th>Does NOT know about</th><th>Example</th></tr>
+  <tr><td>Router</td><td>HTTP: paths, query params, status codes</td><td>SQL</td><td><code>routers/transactions.py</code></td></tr>
+  <tr><td>Service</td><td>The use case: combine page + count, build cursors, map to schemas</td><td>HTTP, SQL text</td><td><code>services/transactions.py</code></td></tr>
+  <tr><td>Repository</td><td>Tables, columns, joins, WHERE, ORDER BY</td><td>HTTP</td><td><code>repositories/transactions.py</code></td></tr>
+</table>
+<p><strong>Why bother, when each layer is thin?</strong> (1) Each piece can be tested on its own. The API tests swap the whole service for a fake with <code>app.dependency_overrides</code>, so they need no database (<code>tests/api/test_products_api.py</code>). (2) You always know where to look: a wrong WHERE clause is in a repository, a wrong status code in a router. (3) When business rules arrive (permissions, auditing, …), they have an obvious home: the service.</p>
+
+<h3>Dependency injection with <code>Depends</code></h3>
+<pre><code class="language-python"># backend/app/services/products.py
+def get_product_service(db: Session = Depends(get_db)) -&gt; ProductService:
+    return ProductService(db)
+
+# backend/app/routers/products.py
+@router.get("", response_model=ProductPage)
+def list_products(
+    query: Annotated[ProductListQuery, Query()],
+    service: ProductService = Depends(get_product_service),
+) -&gt; ProductPage:
+    return service.list_products(query)
+
+# backend/tests/api/test_products_api.py: swap in a fake, no DB needed
+app.dependency_overrides[get_product_service] = lambda: fake</code></pre>
+
+<h3>Schemas vs models</h3>
+<table>
+  <tr><th></th><th>SQLAlchemy model (<code>app/models.py</code>)</th><th>Pydantic schema (<code>app/schemas/</code>)</th></tr>
+  <tr><td>Describes</td><td>how data is <strong>stored</strong> (table, column types, constraints, indexes)</td><td>what goes <strong>over HTTP</strong> (request params, response JSON)</td></tr>
+  <tr><td>Example</td><td><code>Transaction</code> has <code>user_id</code>, <code>product_id</code></td><td><code>TransactionOut</code> is <em>flattened</em> with <code>user_name</code>, <code>product_category</code>, …</td></tr>
+  <tr><td>Validation</td><td>database constraints (CHECK, UNIQUE, FK)</td><td>types, <code>Field(ge=1, le=500)</code>, <code>Literal[...]</code>, validators → <strong>422</strong></td></tr>
+  <tr><td>Bridge</td><td colspan="2"><code>model_config = ConfigDict(from_attributes=True)</code> lets <code>ProductOut.model_validate(orm_row)</code> read attributes from an ORM object (or a SQL result row).</td></tr>
+</table>
+<p>Keeping them separate means you can rename a column, add an internal field or reshape the API independently, and you never leak a column (say, a password hash) by accident.</p>
+
+<h3>The sort whitelist</h3>
+<pre><code class="language-python"># backend/app/schemas/products.py
+ProductSortField = Literal["id", "name", "category", "brand", "price", "created_at"]
+
+# backend/app/repositories/products.py
+SORT_COLUMNS: dict[ProductSortField, ColumnElement] = {"id": Product.id, "name": Product.name, ...}</code></pre>
+<p>The <code>Literal</code> makes FastAPI reject <code>?sort_by=password</code> with a 422. The dict maps the allowed names to real columns, so user input never becomes SQL. A unit test (<code>test_every_whitelisted_sort_field_maps_to_a_column</code>) keeps the two lists in sync.</p>
+
+<h3 id="extraction">Why shared code was extracted in Milestone 4, not earlier</h3>
+<p>Milestone 3 built Products <em>end to end</em>, with the offset math inline in <code>repositories/products.py</code>, a products-only <code>ProductPage</code> schema, and all the fetching and page state inside <code>ProductsPage.tsx</code>.
+Only in Milestone 4, when Users needed the same thing, did we extract:</p>
+<ul>
+  <li><strong>Backend</strong>: <code>app/pagination.py</code> (<code>offset_for</code>, <code>sort_with_tiebreaker</code>, <code>paginate_offset</code>), and <code>app/schemas/common.py</code> (<code>OffsetPageQuery</code>, generic <code>OffsetPage[T]</code>, <code>check_range</code>).</li>
+  <li><strong>Frontend</strong>: <code>components/</code> (FilterBar, Pagination, ServerGrid, GridPage) and <code>hooks/</code> (<code>useApiData</code>, <code>useOffsetGrid</code>).</li>
+</ul>
+<p>The reasons:</p>
+<ol>
+  <li><strong>One example can't show you the abstraction.</strong> With only Products, we would have had to <em>guess</em> what is “generic”. Would the date range filter be needed? Is sort order always <code>asc</code> by default? With two real pages side by side, the common part is simply what is identical. What differs (columns, filters, sort fields) became the parameters.</li>
+  <li><strong>Duplication is cheaper than the wrong abstraction.</strong> A premature abstraction gets bent with flags and special cases until nobody understands it. Copy-paste on the 2nd use, and look hard before the 3rd, is the usual rule of thumb.</li>
+  <li><strong>The tests made the refactor safe.</strong> The Products tests written in Milestone 3 were not changed during the extraction. They stayed green, which proved the behaviour was preserved. That is the “Refactor” step of TDD.</li>
+  <li><strong>It kept paying off.</strong> Milestone 5 (Transactions) reused <code>FilterBar</code>, <code>ServerGrid</code>, <code>GridPage</code> and <code>useApiData</code> unchanged. It only had to add what is genuinely new: keyset helpers, <code>KeysetPagination</code> and <code>useKeysetGrid</code>. Following the same rule, <code>PageSizeSelect</code> was extracted then, because that is when a second pagination footer needed it.</li>
+</ol>
+<p>See it in the history: run <code>git log --oneline</code>, then <code>git show --stat &lt;milestone-4-commit&gt;</code> to see which files moved and which were added.</p>
+</section>
+
+<!-- =================================================================== A9 -->
+<section id="a9">
+<h2>A9. Alembic migrations</h2>
+<p>A <strong>migration</strong> is a versioned, reviewable script that changes the database schema: create a table, add a column, add an index.
+Alembic keeps the current version in a table called <code>alembic_version</code> and applies the scripts in <code>backend/alembic/versions/</code> in order.
+This is how every database (yours, a teammate's, the test DB, production) gets exactly the same schema.</p>
+<ul>
+  <li><code>backend/alembic.ini</code>: Alembic configuration. It deliberately has no database URL.</li>
+  <li><code>backend/alembic/env.py</code>: connects to <code>DATABASE_URL</code> (from <code>app.config</code>) and points <code>target_metadata</code> at <code>Base.metadata</code>, which contains every model.</li>
+  <li><code>backend/alembic/versions/20261204_f55f6fe48103_create_users_products_transactions.py</code>: the first migration (tables, CHECK constraints, FKs, all five transaction indexes).</li>
+</ul>
+<h3>The everyday workflow</h3>
+<pre><code class="language-bash"># 1. change a model in backend/app/models.py
+# 2. let Alembic diff models vs the live DB and write a draft migration
+docker compose run --rm backend alembic revision --autogenerate -m "add reviews table"
+# 3. READ the generated file in backend/alembic/versions/ and fix it if needed
+# 4. apply it
+make migrate                     # = alembic upgrade head
+# undo the last one if needed
+docker compose run --rm backend alembic downgrade -1
+# where am I?
+docker compose run --rm backend alembic current</code></pre>
+<div class="warn"><p><strong>Autogenerate is a first draft, not a guarantee.</strong> It cannot detect renames (it sees a drop plus an add, which loses data!) and misses some changes (e.g. some server defaults). It also knows nothing about data migrations. Always read the file before committing it.</p></div>
+<p><strong>Naming convention.</strong> <code>backend/app/db.py</code> gives every constraint and index a predictable name (<code>ix_transactions_created_at_id</code>, <code>fk_transactions_user_id_users</code>, …). Without names, a later migration cannot reliably drop or alter them.</p>
+<p><strong>Tested.</strong> <code>tests/integration/conftest.py</code> builds the test database by running the real migrations, and <code>test_migrations.py</code> checks that <code>downgrade base</code> and <code>upgrade head</code> both work.</p>
+</section>
+
+<!-- =================================================================== A10 -->
+<section id="a10">
+<h2>A10. Docker Compose: services, networking, volumes</h2>
+<p><code>docker-compose.yml</code> declares the stack. Key ideas, all used in this file:</p>
+<table>
+  <tr><th>Concept</th><th>In this project</th></tr>
+  <tr><td><strong>Service</strong>: a container definition (image or build, env, ports, command)</td><td><code>db</code>, <code>db-test</code>, <code>backend</code>, <code>frontend</code>, <code>e2e</code></td></tr>
+  <tr><td><strong>Image vs build</strong></td><td><code>db</code> uses <code>image: postgres:19.0</code>. <code>backend</code> uses <code>build: ./backend</code> (its <code>Dockerfile</code>).</td></tr>
+  <tr><td><strong>Network &amp; DNS</strong></td><td>All services join one network. The backend connects to <code>db:5432</code>, the e2e browser opens <code>http://frontend:5173</code>.</td></tr>
+  <tr><td><strong>Published ports</strong> <code>"host:container"</code></td><td><code>${FRONTEND_PORT:-5173}:5173</code>: your browser uses the host port. Containers talk to each other on container ports.</td></tr>
+  <tr><td><strong>Named volume</strong> (managed by Docker, survives <code>down</code>)</td><td><code>pgdata</code> (database files), <code>frontend_node_modules</code>, <code>e2e_node_modules</code></td></tr>
+  <tr><td><strong>Bind mount</strong> (a host folder inside the container)</td><td><code>./backend:/app</code> and <code>./frontend:/app</code>: edit on your machine, and the container sees it instantly → hot reload</td></tr>
+  <tr><td><strong>tmpfs</strong> (RAM disk)</td><td><code>db-test</code>: fast, and wiped on every restart</td></tr>
+  <tr><td><strong>Healthcheck + depends_on</strong></td><td><code>pg_isready</code> every 2s. <code>backend</code> waits for <code>condition: service_healthy</code>.</td></tr>
+  <tr><td><strong>Profiles</strong></td><td><code>e2e</code> has <code>profiles: ["e2e"]</code>, so plain <code>docker compose up</code> skips it</td></tr>
+  <tr><td><strong>Variable substitution</strong></td><td><code>${POSTGRES_USER}</code> comes from <code>.env</code>, and <code>${VAR:?message}</code> fails loudly if it is missing</td></tr>
+</table>
+<h3>Two details worth knowing</h3>
+<ul>
+  <li><strong>Why is the Python virtualenv in <code>/opt/venv</code>?</strong> <code>./backend</code> is bind-mounted over <code>/app</code>, which would hide a <code>.venv</code> created there at build time (<code>backend/Dockerfile</code>, <code>UV_PROJECT_ENVIRONMENT</code>).</li>
+  <li><strong>Why does <code>node_modules</code> live in a named volume?</strong> Vite 8's bundler (Rolldown) and LightningCSS ship <em>native</em> binaries. A <code>node_modules</code> installed on macOS would not run in the Linux container, and vice versa. The frontend starts with <code>npm install</code>, so the volume follows <code>package.json</code>.</li>
+</ul>
+<pre><code class="language-bash">docker compose ps                 # what is running
+docker compose logs -f backend    # follow one service's logs
+docker compose exec db psql -U admin -d data_grid_admin   # shell into a running container (or: make psql)
+docker compose down               # stop (keeps volumes)
+docker compose down -v            # stop AND delete volumes (wipes the dev database)</code></pre>
+</section>
+
+<!-- =================================================================== A11 -->
+<section id="a11">
+<h2>A11. Pagination deep dive: OFFSET vs KEYSET</h2>
+<p>All numbers below were measured on this project's <strong>full seed (1,000,000 transactions)</strong> in Docker on a laptop, with <code>EXPLAIN (ANALYZE, COSTS OFF)</code>. Your timings will differ, but the <em>shape</em> will not.</p>
+
+<h3>OFFSET pagination</h3>
+<pre><code class="language-sql">SELECT * FROM transactions
+ORDER BY created_at DESC, id DESC
+LIMIT 100 OFFSET 900000;      -- "page 9,001"</code></pre>
+<p>The database cannot jump to row 900,000. It has to <em>produce</em> 900,100 rows in order and throw away the first 900,000:</p>
+<pre><code class="language-plaintext">-- page 1 (OFFSET 0)
+Limit (actual time=0.078..1.025 rows=100.00 loops=1)
+  Buffers: shared hit=103
+  -&gt;  Index Scan Backward using ix_transactions_created_at_id on transactions (actual time=0.077..1.018 rows=100.00 loops=1)
+Execution Time: 1.082 ms
+
+-- page 9,001 (OFFSET 900000)
+Limit (actual time=450.181..450.218 rows=100.00 loops=1)
+  Buffers: shared hit=902061 read=2314 written=19
+  -&gt;  Index Scan Backward using ix_transactions_created_at_id on transactions (actual time=0.005..433.058 rows=900100.00 loops=1)
+Execution Time: 450.230 ms</code></pre>
+<p>Same query and same index, but <strong>~400× slower</strong>. Cost grows linearly with page depth: <code>rows=900100</code> and ~900k buffer hits tell the story.</p>
+
+<h3>KEYSET (cursor) pagination</h3>
+<p>Instead of “skip N rows”, remember <em>where you stopped</em>: the last row's sort value and id. Then ask for rows after that position:</p>
+<pre><code class="language-sql">SELECT * FROM transactions
+WHERE (created_at, id) &lt; ('2024-03-13 21:43:12.661121+00', 287668)   -- the last row of the previous page
+ORDER BY created_at DESC, id DESC
+LIMIT 100;</code></pre>
+<pre><code class="language-plaintext">Limit (actual time=0.005..0.062 rows=100.00 loops=1)
+  Buffers: shared hit=103
+  -&gt;  Index Scan Backward using ix_transactions_created_at_id on transactions (actual time=0.005..0.059 rows=100.00 loops=1)
+        Index Cond: (ROW(created_at, id) &lt; ROW('2024-03-13 21:43:12.661121+00'::timestamp with time zone, 287668))
+Execution Time: 0.079 ms</code></pre>
+<p>The same position (row 900,000) in <strong>0.08 ms</strong> instead of 450 ms. Look at <code>Index Cond</code>: PostgreSQL uses the <code>(created_at, id)</code> B-tree to <em>seek</em> directly to the boundary and reads exactly 100 rows. Page 1 and page 9,001 cost the same.</p>
+
+<h3>Why the row-value comparison matters</h3>
+<p><code>(a, b) &lt; (x, y)</code> means <code>a &lt; x OR (a = x AND b &lt; y)</code>. Logically the two are identical, but the planner only recognises the row-value form as an index range condition:</p>
+<pre><code class="language-plaintext">-- WHERE created_at &lt; :c OR (created_at = :c AND id &lt; :i)   -- same meaning, written out
+Limit (actual time=332.575..332.621 rows=100.00 loops=1)
+  -&gt;  Index Scan Backward using ix_transactions_created_at_id on transactions
+        Filter: ((created_at &lt; '...') OR ((created_at = '...') AND (id &lt; 287668)))
+        Rows Removed by Filter: 900000
+Execution Time: 332.640 ms</code></pre>
+<p><code>Filter</code> (check every row) instead of <code>Index Cond</code> (seek), with 900,000 rows removed. The SQLAlchemy code uses <code>tuple_()</code> to get the fast form:</p>
+<div class="file">backend/app/pagination.py</div>
+<pre><code class="language-python">def keyset_condition(column, id_column, value, row_id, *, sort_order, direction):
+    row, boundary = tuple_(column, id_column), tuple_(value, row_id)
+    return row &gt; boundary if _moves_up(sort_order, direction) else row &lt; boundary</code></pre>
+
+<h3>Index design</h3>
+<p>Defined in <code>backend/app/models.py</code> and created by the migration:</p>
+<table>
+  <tr><th>Index</th><th>Serves</th></tr>
+  <tr><td><code>(created_at, id)</code></td><td>Keyset when sorting by date, in <em>both</em> directions (B-trees can be read backwards). The default page.</td></tr>
+  <tr><td><code>(total_amount, id)</code></td><td>Keyset when sorting by amount. There are many ties here, so the <code>id</code> is essential.</td></tr>
+  <tr><td><code>(user_id)</code>, <code>(product_id)</code></td><td>The “User ID” filter, and FK lookups/joins</td></tr>
+  <tr><td><code>(status)</code></td><td>The status filter. (Low selectivity: 4 values. The planner may also use it for an index-only <code>count(*)</code>, as you can see below.)</td></tr>
+</table>
+<p>Rules of thumb: the index must start with the <strong>sort column</strong> and end with the <strong>tie-breaker</strong>, in the same order as the <code>ORDER BY</code>. That is also why the Transactions API only allows <code>sort_by=created_at|total_amount</code>: sorting by <code>user_name</code> has no such index, and every page would need a full sort of 1M joined rows.</p>
+<p><strong>Why a tie-breaker at all?</strong> If 30 transactions have <code>total_amount = 99.80</code> and a page ends in the middle of them, “rows after 99.80” would skip the rest, and “rows ≥ 99.80” would repeat some. <code>(total_amount, id)</code> is unique, so the boundary is exact. The same applies to OFFSET: without <code>ORDER BY …, id</code>, rows with equal values can come back in a different order on each query, and appear on two pages or none. <code>tests/integration/test_products.py</code> and <code>test_users.py</code> sort by low-cardinality columns (category, tier) precisely to catch this.</p>
+
+<h3>Moving backwards (Prev)</h3>
+<p>The response carries two cursors: <code>next_cursor</code> (the last row) and <code>prev_cursor</code> (the first row). For <em>prev</em>, the query flips both the comparison and the ORDER BY, reads the index the other way, and then reverses the rows in Python (<code>paginate_keyset</code> in <code>backend/app/pagination.py</code>):</p>
+<pre><code class="language-sql">-- display order is created_at DESC; going back from the first row shown:
+WHERE (created_at, id) &gt; (:first_created_at, :first_id)
+ORDER BY created_at ASC, id ASC
+LIMIT 101          -- page_size + 1: the extra row tells us whether there is another page</code></pre>
+<p>The cursor itself is opaque: base64 of <code>{"s": sort_by, "v": value, "id": id}</code>. Clients must treat it as a black box. The server validates it, and rejects a cursor that was made for a different <code>sort_by</code> with a 422.</p>
+
+<h3>Why <code>COUNT(*)</code> is slow, and the capped count</h3>
+<p>PostgreSQL has no stored row counter. Because of MVCC, different transactions can see different rows, so <code>count(*)</code> must visit every matching row (or index entry) and check its visibility. Cost is linear in table size:</p>
+<pre><code class="language-plaintext">-- exact count, with the API's JOINs and a filter (status = 'paid')
+Finalize Aggregate (actual time=70.202..73.464 rows=1.00 loops=1)
+  -&gt;  Gather  (2 parallel workers)
+        -&gt;  Hash Join -&gt; Hash Join -&gt; Parallel Seq Scan on transactions (rows=150174 x 3)
+Execution Time: 73.534 ms
+
+-- capped count: stop after 10,001 rows
+SELECT count(*) FROM (SELECT t.id FROM transactions t JOIN ... WHERE t.status = 'paid' LIMIT 10001) AS capped;
+Aggregate (actual time=4.931..4.934 rows=1.00 loops=1)
+  -&gt;  Limit (actual time=0.127..4.671 rows=10001.00 loops=1)
+Execution Time: 4.972 ms</code></pre>
+<p>Even the plain <code>SELECT count(*) FROM transactions</code> took 35.7 ms here, and only because a parallel <em>index-only</em> scan was possible. At 10M or 100M rows these numbers grow ten- and a hundredfold. Meanwhile the keyset page query stays at about 0.1 ms. So the Transactions API counts <strong>at most 10,001 rows</strong> (<code>count_capped</code>): if it sees 10,001, the UI shows “10,000+ rows”. Users rarely need the exact number of a million rows; they need “a lot”.</p>
+
+<h3>Trade-offs</h3>
+<table>
+  <tr><th></th><th>OFFSET</th><th>KEYSET</th></tr>
+  <tr><td>Deep pages</td><td>Slow (linear in offset)</td><td>Constant (index seek)</td></tr>
+  <tr><td>Jump to page N / “Last”</td><td>Yes</td><td>No: only Prev / Next</td></tr>
+  <tr><td>“Page X of Y”, exact total</td><td>Yes (count(*))</td><td>Not cheaply, so the count is capped</td></tr>
+  <tr><td>Rows inserted while paging</td><td>Can shift pages (duplicates or skipped rows)</td><td>Stable: the cursor is a position in the data, not a row number</td></tr>
+  <tr><td>Sortable columns</td><td>Any (with tie-breaker)</td><td>Only those with a matching <code>(col, id)</code> index</td></tr>
+  <tr><td>Complexity</td><td>Trivial</td><td>Cursor encoding, direction handling, reversal</td></tr>
+  <tr><td>Used here for</td><td>Products, Users (1k rows)</td><td>Transactions (1M rows)</td></tr>
+</table>
+<p>Reproduce the numbers yourself after <code>make seed-full</code>: run <code>make psql</code> and paste the queries above, prefixed with <code>EXPLAIN (ANALYZE, BUFFERS)</code>.</p>
+</section>
+
+<!-- =================================================================== A12 -->
+<section id="a12">
+<h2>A12. Testing pyramid and TDD with AI assistance</h2>
+<div class="pyramid" aria-label="Testing pyramid">
+  <div style="width:220px;background:#7a4bd1">E2E · Playwright · 12 tests · ~10 s</div>
+  <div style="width:360px;background:#3157d5">Integration · real PostgreSQL · 24 tests · ~1 s</div>
+  <div style="width:500px;background:#1f8f6b">API · TestClient + fake services · 27 tests · ms</div>
+  <div style="width:640px;background:#2f9e44">Unit · pure logic · 44 pytest + 25 Vitest/RTL tests · ms</div>
+</div>
+<p>Many fast, focused tests at the bottom; few slow, broad ones at the top. Each layer catches a different kind of bug:</p>
+<table>
+  <tr><th>Layer</th><th>Location</th><th>What it proves</th><th>Example</th></tr>
+  <tr><td>Backend unit</td><td><code>backend/tests/unit/</code></td><td>Pure logic is right: cursor encode/decode, filters → SQL, sort whitelist, seed row builders</td><td><code>test_keyset_condition_uses_row_value_comparison</code> covers all 4 order × direction combinations</td></tr>
+  <tr><td>Backend API</td><td><code>backend/tests/api/</code></td><td>HTTP contract: routing, validation (422), response shape. The service is faked, so there is no DB.</td><td><code>test_invalid_params_are_rejected</code></td></tr>
+  <tr><td>Backend integration</td><td><code>backend/tests/integration/</code></td><td>The SQL is right on a real PostgreSQL: paging through <em>all</em> rows gives each row exactly once, in the same order as SQL <code>ORDER BY</code></td><td><code>test_walking_all_pages_returns_every_row_once_in_order</code>, <code>test_prev_cursor_walks_back_over_the_same_pages</code></td></tr>
+  <tr><td>Frontend unit</td><td><code>frontend/src/**/*.test.tsx</code></td><td>Components behave as a user sees them (roles, labels, clicks), plus <code>useApiData</code> abort logic</td><td><code>FilterBar.test.tsx</code>, <code>OffsetPagination.test.tsx</code>, <code>KeysetPagination.test.tsx</code></td></tr>
+  <tr><td>E2E</td><td><code>e2e/tests/</code></td><td>The whole stack works together in a real browser</td><td>navigate, add/remove a filter, sort, page size, Next/Prev</td></tr>
+</table>
+
+<h3>Testing ideas worth stealing</h3>
+<ul>
+  <li><strong>Test like a user</strong> (React Testing Library): find elements by role and label (<code>getByRole('button', { name: 'Apply' })</code>), not by CSS classes. Tests survive refactors, and they enforce accessibility.</li>
+  <li><strong>Compare with an oracle</strong>: integration tests compare the API's output with a plain SQL query written independently (<code>sql_ids(...)</code> in <code>test_transactions.py</code>).</li>
+  <li><strong>Test the hard edges</strong>: sorting by columns full of ties, walking backwards, a page past the end, inverted ranges, garbage cursors.</li>
+  <li><strong>Session fixtures</strong>: <code>tests/integration/conftest.py</code> migrates and seeds the test DB <em>once</em> per run, and overrides <code>get_db</code> so the app talks to the test DB.</li>
+  <li><strong>Deterministic data</strong>: the fixed Faker seed and <code>setseed()</code> in <code>app/seed.py</code> mean every run sees identical data.</li>
+</ul>
+
+<h3>The TDD loop</h3>
+<pre class="mermaid">flowchart LR
+  R["RED&lt;br/&gt;write a failing test&lt;br/&gt;(run it: see it fail)"] --&gt; G["GREEN&lt;br/&gt;minimum code&lt;br/&gt;to pass"]
+  G --&gt; F["REFACTOR&lt;br/&gt;clean up,&lt;br/&gt;tests stay green"]
+  F --&gt; C["COMMIT&lt;br/&gt;test + code together"]
+  C --&gt; R</pre>
+<p>Every milestone in this repo was built this way. For example, the very first seed test caught a real bug: <code>Decimal(200) / 100</code> is <code>Decimal('2')</code>, not <code>'2.00'</code>. The extraction in Milestone 4 was a pure refactor under the existing Products tests.</p>
+
+<h3>TDD with an AI assistant</h3>
+<p>AI assistants write code fast. Tests are how <em>you</em> stay in control of <em>what</em> gets written:</p>
+<ol>
+  <li><strong>Specify with tests first.</strong> Ask for the failing tests, and read them before any implementation exists. Tests are short, so this is where your review time is best spent. A wrong test caught here saves a wrong feature later.</li>
+  <li><strong>Insist on seeing RED.</strong> A test that has never failed may not test anything (wrong import, no assertion, assertion on a mock).</li>
+  <li><strong>Then ask for the minimum code to GREEN</strong>, and run the tests yourself. “It should work” is not evidence; a passing run is.</li>
+  <li><strong>Keep the steps small</strong>: one behaviour per loop. Large AI-generated diffs are hard to review; small ones with tests are easy.</li>
+  <li><strong>Watch for test tampering.</strong> If a change “fixes” a failure by editing the test's expectation, ask why. Sometimes the test was wrong (it happened here once: a missing <code>ESCAPE '/'</code> in an expected SQL string). Often the code is.</li>
+  <li><strong>Use the AI for the boring breadth</strong> (parametrized edge cases, fixtures, fakes). Keep the judgment calls (what to test, which trade-off) for yourself.</li>
+</ol>
+</section>
+
+<!-- =================================================================== PART B -->
+<section id="b1">
+<h2>B1. Prerequisites</h2>
+<ul>
+  <li><strong>Docker Desktop</strong> (or Docker Engine + Compose v2) running. Check: <code>docker compose version</code>. Give Docker at least 4 GB of memory.</li>
+  <li><strong>git</strong> and <strong>make</strong> (preinstalled on macOS/Linux; on Windows use WSL 2).</li>
+  <li>Optional, for editor autocompletion only: Node.js 26 LTS and <a href="https://docs.astral.sh/uv/">uv</a>. Everything <em>runs</em> inside Docker.</li>
+</ul>
+</section>
+
+<section id="b2">
+<h2>B2. Clone</h2>
+<pre><code class="language-bash">git clone https://github.com/ronozh/full-stack-lab.git
+cd full-stack-lab</code></pre>
+</section>
+
+<section id="b3">
+<h2>B3. Configure <code>.env</code></h2>
+<pre><code class="language-bash">cp .env.example .env</code></pre>
+<p><code>.env</code> is git-ignored. Docker Compose reads it automatically. Change <code>POSTGRES_PASSWORD</code>, and change the <code>*_PORT</code> values if something on your machine already uses 5432, 5433, 8000 or 5173:</p>
+<pre><code class="language-bash">BACKEND_PORT=8010
+FRONTEND_PORT=5180</code></pre>
+<p>(<code>make up</code> creates <code>.env</code> from the example automatically if it is missing.)</p>
+</section>
+
+<section id="b4">
+<h2>B4. Start the stack</h2>
+<pre><code class="language-bash">make up        # = docker compose up -d --build --wait db db-test backend frontend
+make ps        # all four should be running / healthy
+make logs      # Ctrl+C to stop following</code></pre>
+<p>The first run downloads images and installs dependencies, which takes a few minutes. After that it starts in seconds. Edits to <code>backend/</code> or <code>frontend/src/</code> reload automatically.</p>
+</section>
+
+<section id="b5">
+<h2>B5. Migrate</h2>
+<pre><code class="language-bash">make migrate   # alembic upgrade head on the dev database</code></pre>
+</section>
+
+<section id="b6">
+<h2>B6. Seed</h2>
+<pre><code class="language-bash">make seed-small   # 50 users, 50 products, 2,000 transactions   (~0.1 s)
+make seed-full    # 1,000 users, 1,000 products, 1,000,000 transactions  (~10 s)</code></pre>
+<p>Both run <code>migrate</code> first, and both are idempotent: they <code>TRUNCATE</code> and re-insert. The million transactions are generated <em>inside PostgreSQL</em> by one statement (<code>TRANSACTIONS_SQL</code> in <code>backend/app/seed.py</code>):</p>
+<pre><code class="language-sql">INSERT INTO transactions (user_id, product_id, quantity, total_amount, status, created_at)
+SELECT s.user_id, p.id, s.quantity, p.price * s.quantity, CASE ... END, :start + random() * (:end - :start)
+FROM (
+    SELECT 1 + floor(random() * :n_users)::int AS user_id, ...
+    FROM generate_series(1, :n_transactions)
+) AS s
+JOIN products AS p ON p.id = s.product_id;</code></pre>
+<p>No rows travel over the network, and there are no Python objects. That is the difference between ~10 seconds and many minutes of ORM inserts.</p>
+</section>
+
+<section id="b7">
+<h2>B7. Open the app and the API docs</h2>
+<table>
+  <tr><th>What</th><th>URL (default ports)</th></tr>
+  <tr><td>The app</td><td><a href="http://localhost:5173">http://localhost:5173</a></td></tr>
+  <tr><td>Swagger UI (try every endpoint)</td><td><a href="http://localhost:8000/docs">http://localhost:8000/docs</a></td></tr>
+  <tr><td>OpenAPI JSON</td><td><a href="http://localhost:8000/openapi.json">http://localhost:8000/openapi.json</a></td></tr>
+  <tr><td>Health</td><td><a href="http://localhost:8000/api/health">http://localhost:8000/api/health</a></td></tr>
+  <tr><td>PostgreSQL</td><td><code>make psql</code>, or any client on <code>localhost:5432</code></td></tr>
+</table>
+<p>Try in Swagger: <code>GET /api/transactions</code>, copy <code>next_cursor</code> into <code>cursor</code>, and execute again. Then try <code>sort_by=user_name</code> and look at the 422.</p>
+</section>
+
+<section id="b8">
+<h2>B8. Run each test layer</h2>
+<table>
+  <tr><th>Command</th><th>Runs</th><th>Needs</th></tr>
+  <tr><td><code>make test-backend-unit</code></td><td><code>pytest tests/unit</code></td><td>nothing</td></tr>
+  <tr><td><code>make test-backend-api</code></td><td><code>pytest tests/api</code></td><td>nothing</td></tr>
+  <tr><td><code>make test-backend-integration</code></td><td><code>pytest tests/integration</code></td><td>starts <code>db-test</code> for you</td></tr>
+  <tr><td><code>make test-backend</code></td><td>all three above</td><td></td></tr>
+  <tr><td><code>make test-frontend</code></td><td>Vitest + React Testing Library</td><td>nothing</td></tr>
+  <tr><td><code>make test-e2e</code></td><td>Playwright in the <code>e2e</code> container</td><td>starts the stack, <strong>re-seeds the dev DB with the small seed</strong></td></tr>
+  <tr><td><code>make test</code></td><td>everything</td><td></td></tr>
+  <tr><td><code>make lint</code> / <code>make format</code></td><td>ruff, ESLint, Prettier, <code>tsc</code></td><td></td></tr>
+</table>
+<div class="warn"><p>E2E tests need predictable data, so <code>make test-e2e</code> runs <code>seed-small</code> on the dev database. Run <code>make seed-full</code> afterwards to get the million rows back.</p></div>
+<p>Useful variations:</p>
+<pre><code class="language-bash">docker compose run --rm backend pytest -k keyset -v          # only tests whose name matches
+docker compose run --rm --no-deps frontend npm run test:watch # Vitest watch mode
+docker compose --profile e2e run --rm e2e npx playwright test users   # one spec file
+# after an E2E failure: e2e/playwright-report/index.html and e2e/test-results/*/</code></pre>
+</section>
+
+<!-- =================================================================== B9 -->
+<section id="b9">
+<h2>B9. Walkthrough: add a 4th grid page</h2>
+<p>Let's add <strong>Reviews</strong> (users review products, ~5,000 rows, OFFSET pagination). Follow the same TDD loop, and you will touch each layer exactly once.</p>
+
+<h3>1. Model + migration</h3>
+<div class="file">backend/app/models.py</div>
+<pre><code class="language-python">class Review(Base):
+    __tablename__ = "reviews"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"), index=True)
+    rating: Mapped[int]
+    comment: Mapped[str] = mapped_column(String(500))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    __table_args__ = (CheckConstraint("rating BETWEEN 1 AND 5", name="rating_valid"),)</code></pre>
+<pre><code class="language-bash">docker compose run --rm backend alembic revision --autogenerate -m "add reviews"
+# read the new file in backend/alembic/versions/, then
+make migrate</code></pre>
+
+<h3>2. Seed</h3>
+<p>Add <code>reviews</code> to <code>Scale</code> and <code>SCALES</code> in <code>backend/app/seed.py</code>, add it to the <code>TRUNCATE</code>, and insert rows. A <code>generate_series</code> statement like <code>TRANSACTIONS_SQL</code> works, or Faker for realistic comments. Extend <code>tests/unit/test_seed_data.py</code> and <code>tests/integration/test_seed.py</code> first.</p>
+
+<h3>3. Tests first (RED)</h3>
+<p>Copy and adapt <code>tests/unit/test_user_query.py</code>, <code>tests/api/test_users_api.py</code> and <code>tests/integration/test_users.py</code> into <code>…_reviews…</code> files: filters (rating min/max, product), the sort whitelist, 422s, paging through all rows sorted by <code>rating</code> (lots of ties!). Run <code>make test-backend</code> and watch it fail.</p>
+
+<h3>4. Backend (GREEN), reusing the shared helpers</h3>
+<div class="file">backend/app/schemas/reviews.py</div>
+<pre><code class="language-python">ReviewSortField = Literal["id", "rating", "created_at"]
+
+class ReviewListQuery(OffsetPageQuery):          # page, page_size, sort_order inherited
+    sort_by: ReviewSortField = "id"
+    rating_min: int | None = Field(None, ge=1, le=5)
+    rating_max: int | None = Field(None, ge=1, le=5)
+    product_id: int | None = Field(None, ge=1)
+
+    @model_validator(mode="after")
+    def check_rating_range(self) -&gt; Self:
+        check_range(self.rating_min, self.rating_max, "rating_min", "rating_max")
+        return self
+
+class ReviewOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    user_id: int
+    product_id: int
+    rating: int
+    comment: str
+    created_at: datetime</code></pre>
+<div class="file">backend/app/repositories/reviews.py</div>
+<pre><code class="language-python">SORT_COLUMNS: dict[ReviewSortField, ColumnElement] = {
+    "id": Review.id, "rating": Review.rating, "created_at": Review.created_at,
+}
+
+def build_filters(query: ReviewListQuery) -&gt; list[ColumnElement[bool]]:
+    conditions = []
+    if query.rating_min is not None:
+        conditions.append(Review.rating &gt;= query.rating_min)
+    if query.rating_max is not None:
+        conditions.append(Review.rating &lt;= query.rating_max)
+    if query.product_id:
+        conditions.append(Review.product_id == query.product_id)
+    return conditions
+
+def list_reviews(session: Session, query: ReviewListQuery):
+    return paginate_offset(
+        session,
+        select(Review).where(*build_filters(query)),
+        order_by=sort_with_tiebreaker(SORT_COLUMNS[query.sort_by], Review.id, query.sort_order),
+        page=query.page,
+        page_size=query.page_size,
+    )</code></pre>
+<p>Then add <code>services/reviews.py</code> and <code>routers/reviews.py</code> (copy the users versions and rename), and mount the router in <code>backend/app/main.py</code>:</p>
+<pre><code class="language-python">app.include_router(reviews.router, prefix="/api")</code></pre>
+
+<h3>5. Frontend</h3>
+<div class="file">frontend/src/pages/reviews/reviewsApi.ts</div>
+<pre><code class="language-ts">export interface Review { id: number; user_id: number; product_id: number; rating: number; comment: string; created_at: string; }
+export type ReviewSortField = 'id' | 'rating' | 'created_at';
+export const DEFAULT_REVIEW_SORT: Sort&lt;ReviewSortField&gt; = { sortBy: 'id', sortOrder: 'asc' };
+
+export const reviewFilterDefs = (): FilterDef[] =&gt; [
+  { key: 'rating', label: 'Rating', type: 'numberRange' },
+  { key: 'product_id', label: 'Product ID', type: 'text', inputType: 'number' },
+];
+
+export function reviewFilterParams(filters: FilterValues): QueryParams {
+  const rating = rangeFilter(filters, 'rating');
+  return { rating_min: rating?.min, rating_max: rating?.max, product_id: stringFilter(filters, 'product_id') };
+}
+
+export const fetchReviews = (params: QueryParams, signal?: AbortSignal) =&gt;
+  getJson&lt;OffsetPage&lt;Review&gt;&gt;('/api/reviews', params, signal);</code></pre>
+<p>Create <code>frontend/src/pages/reviews/ReviewsPage.tsx</code> by copying <code>UsersPage.tsx</code>: change the <code>COLUMNS</code>, the hook options and the title. Then register it. <strong>This one line adds both the route and the nav item:</strong></p>
+<div class="file">frontend/src/pageRegistry.ts</div>
+<pre><code class="language-ts">{ path: 'reviews', label: 'Reviews', Component: ReviewsPage },</code></pre>
+
+<h3>6. E2E</h3>
+<p>Copy <code>e2e/tests/users.spec.ts</code> to <code>reviews.spec.ts</code>: navigate via the nav link, filter by rating, sort by rating. Run <code>make test-e2e</code>.</p>
+
+<h3>7. Which pagination?</h3>
+<p>Decide by expected size and access pattern. If reviews could reach millions of rows, use keyset instead: <code>KeysetPage</code>, <code>paginate_keyset</code>, <code>count_capped</code>, <code>useKeysetGrid</code> and <code>KeysetPagination</code>, exactly like Transactions. Also add a <code>(sort_column, id)</code> index for every sortable column in the migration.</p>
+</section>
+
+<!-- =================================================================== B10 -->
+<section id="b10">
+<h2>B10. Troubleshooting</h2>
+<table>
+  <tr><th>Symptom</th><th>Cause → fix</th></tr>
+  <tr><td><code>Cannot connect to the Docker daemon</code></td><td>Docker Desktop is not running. Start it and wait for “Engine running”.</td></tr>
+  <tr><td><code>port is already allocated</code> / <code>address already in use</code></td><td>Another program uses the port. Change <code>DB_PORT</code>, <code>BACKEND_PORT</code>, … in <code>.env</code>, then run <code>make up</code>. Find the culprit with <code>lsof -nP -iTCP:5173 -sTCP:LISTEN</code>.</td></tr>
+  <tr><td><code>set POSTGRES_USER in .env</code></td><td>There is no <code>.env</code>. Run <code>cp .env.example .env</code>.</td></tr>
+  <tr><td>The grid shows “Could not load data …” or <code>relation "products" does not exist</code></td><td>Migrations or seed not run. Run <code>make seed-small</code> (it migrates first).</td></tr>
+  <tr><td>The grid is empty, with no error</td><td>The DB is empty. Run <code>make seed-small</code> or <code>make seed-full</code>.</td></tr>
+  <tr><td>Transactions shows 2,000 rows instead of 10,000+</td><td>The last E2E run re-seeded with the small seed. Run <code>make seed-full</code>.</td></tr>
+  <tr><td>Changed the DB password in <code>.env</code> but authentication fails</td><td>Postgres only applies <code>POSTGRES_*</code> on first init of the volume. Either change it with <code>ALTER USER</code>, or reset with <code>docker compose down -v</code> (deletes dev data) and then <code>make up</code>.</td></tr>
+  <tr><td>Frontend error like <code>Cannot find module @rolldown/binding-linux-…</code></td><td>Stale <code>node_modules</code> volume. Run <code>docker compose down</code>, then <code>docker volume rm data-grid-admin_frontend_node_modules</code>, then <code>make up</code>.</td></tr>
+  <tr><td>Added a Python package but <code>ModuleNotFoundError</code></td><td>The image is cached. Edit <code>backend/pyproject.toml</code>, run <code>uv lock</code> (in <code>backend/</code>), then <code>make up</code> (it rebuilds).</td></tr>
+  <tr><td>Hot reload does not pick up changes</td><td>Check <code>make logs</code>. On some file systems file events don't cross into containers. Restart the service (<code>docker compose restart frontend</code>).</td></tr>
+  <tr><td><code>alembic</code>: “Target database is not up to date” or multiple heads</td><td><code>docker compose run --rm backend alembic current</code> and <code>alembic heads</code>. Two branches made migrations from the same parent: merge them with <code>alembic merge heads</code>.</td></tr>
+  <tr><td>E2E test fails</td><td>Open <code>e2e/playwright-report/index.html</code>. Each failure has an <code>error-context.md</code> and a trace (<code>npx playwright show-trace …</code>) under <code>e2e/test-results/</code>.</td></tr>
+  <tr><td>Diagrams in this guide show as text</td><td>You are offline (Mermaid loads from a CDN). The text is the diagram's source and is still readable.</td></tr>
+</table>
+</section>
+
+<!-- =================================================================== APPENDIX -->
+<section id="cheatsheet">
+<h2>Appendix: command cheat sheet</h2>
+<pre><code class="language-bash">make help                       # list all commands
+make up | down | logs | ps      # stack lifecycle
+make migrate                    # alembic upgrade head
+make seed-small | seed-full     # (re)load data
+make psql                       # SQL shell on the dev DB
+make test                       # every test layer
+make test-backend-unit | test-backend-api | test-backend-integration | test-backend
+make test-frontend | test-e2e
+make lint | format
+
+# one-off commands inside containers
+docker compose run --rm backend &lt;cmd&gt;              # e.g. alembic history, python -m app.seed --scale small
+docker compose run --rm --no-deps frontend &lt;cmd&gt;   # e.g. npm run typecheck</code></pre>
+</section>
+
+<section id="history">
+<h2>Appendix: how the project was built</h2>
+<p>Each milestone ended with all tests green and one commit (<code>git log --oneline</code>):</p>
+<table>
+  <tr><th>#</th><th>Milestone</th><th>Highlights</th></tr>
+  <tr><td>1</td><td>Scaffold</td><td>Compose stack, health endpoint, hello page, one passing test per layer, Makefile</td></tr>
+  <tr><td>2</td><td>Models, migrations, seed</td><td>Typed models, keyset indexes, autogenerated + reviewed migration, generate_series seed (1M rows in ~10 s)</td></tr>
+  <tr><td>3</td><td>Products end-to-end</td><td>router → service → repository, app shell, FilterBar, server-side sort, offset pagination, all test layers</td></tr>
+  <tr><td>4</td><td>Users + extraction</td><td>Shared <code>pagination.py</code>, <code>schemas/common.py</code>, components and hooks, extracted on the second use (<a href="#extraction">why</a>)</td></tr>
+  <tr><td>5</td><td>Transactions</td><td>Keyset pagination, cursors, capped count, Prev/Next UI, EXPLAIN ANALYZE comparisons</td></tr>
+  <tr><td>6</td><td>Docs</td><td>This guide, README</td></tr>
+</table>
+<p>Pinned versions (December 2026): Python 3.15, FastAPI 0.165, SQLAlchemy 2.1, Pydantic 2.14, Alembic 1.20, PostgreSQL 19, Node 26 LTS, React 19.3, React Router 8.5, Vite 8.4, TypeScript 6.0 (the newest version typescript-eslint supports), AG Grid Community 36.3, Vitest 5.1, Playwright 1.65.</p>
+</section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.12.0/highlight.min.js"></script>
+<script>
+  // Syntax highlighting (skipped silently when offline).
+  if (window.hljs) {
+    document.querySelectorAll('pre code').forEach((el) => {
+      if (!el.className.includes('language-plaintext')) window.hljs.highlightElement(el);
+    });
+  }
+  // Highlight the current section in the sidebar while scrolling.
+  const links = new Map([...document.querySelectorAll('#toc a')].map((a) => [a.getAttribute('href').slice(1), a]));
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      links.forEach((a) => a.classList.remove('active'));
+      links.get(entry.target.id)?.classList.add('active');
+    }
+  }, { rootMargin: '0px 0px -75% 0px' });
+  document.querySelectorAll('main section[id]').forEach((s) => observer.observe(s));
+</script>
+<script type="module">
+  // Diagrams: Mermaid turns each <pre class="mermaid"> into an SVG. Offline, the text stays.
+  try {
+    const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@12.4.1/dist/mermaid.esm.min.mjs');
+    mermaid.initialize({ startOnLoad: false, theme: 'neutral', securityLevel: 'strict' });
+    await mermaid.run({ querySelector: 'pre.mermaid' });
+  } catch (error) {
+    console.info('Mermaid not loaded (offline?) - showing diagram source instead.', error);
+  }
+</script>
+</body>
+</html>
