@@ -3,10 +3,9 @@ from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict, model_validator
 
-from app.schemas.common import OffsetPageQuery, check_range
+from app.schemas.common import OffsetPageQuery, Tier, check_range
 
 UserSortField = Literal["id", "name", "email", "tier", "country", "created_at"]
-Tier = Literal["gold", "silver", "bronze"]
 
 
 class UserListQuery(OffsetPageQuery):

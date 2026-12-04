@@ -173,7 +173,7 @@ function ValueEditor({ def, value, onChange }: ValueEditorProps) {
         {(id) => (
           <input
             id={id}
-            type="text"
+            type={def.inputType ?? 'text'}
             value={value as string}
             onChange={(e) => onChange(e.target.value)}
           />

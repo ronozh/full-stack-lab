@@ -2,7 +2,7 @@
 
 from fastapi import FastAPI
 
-from app.routers import filter_options, health, products, users
+from app.routers import filter_options, health, products, transactions, users
 
 app = FastAPI(title="Data Grid Admin API", version="0.1.0")
 
@@ -10,4 +10,5 @@ app = FastAPI(title="Data Grid Admin API", version="0.1.0")
 app.include_router(health.router, prefix="/api")
 app.include_router(products.router, prefix="/api")
 app.include_router(users.router, prefix="/api")
+app.include_router(transactions.router, prefix="/api")
 app.include_router(filter_options.router, prefix="/api")

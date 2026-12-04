@@ -14,3 +14,11 @@ export interface OffsetPage<Row> {
   page: number;
   page_size: number;
 }
+
+export interface KeysetPage<Row> {
+  items: Row[];
+  next_cursor: string | null; // null = last page
+  prev_cursor: string | null; // null = first page
+  total_capped: number;
+  is_capped: boolean; // true = more than total_capped rows exist ("10,000+")
+}

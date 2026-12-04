@@ -1,7 +1,7 @@
 import type { ColDef } from 'ag-grid-community';
 import { FilterBar } from '../../components/FilterBar/FilterBar';
 import { GridPage } from '../../components/GridPage/GridPage';
-import { Pagination } from '../../components/Pagination/Pagination';
+import { OffsetPagination } from '../../components/Pagination/OffsetPagination';
 import { ServerGrid } from '../../components/ServerGrid/ServerGrid';
 import { formatDateTime } from '../../format';
 import { useFilterOptions } from '../../hooks/useFilterOptions';
@@ -49,7 +49,7 @@ export default function UsersPage() {
         />
       }
       footer={
-        <Pagination
+        <OffsetPagination
           page={grid.page}
           pageSize={grid.pageSize}
           total={grid.data?.total ?? 0}

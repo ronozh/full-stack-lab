@@ -1,7 +1,8 @@
-import { PAGE_SIZES, type PageSize } from './pageSizes';
+import { PageSizeSelect } from './PageSizeSelect';
+import type { PageSize } from './pageSizes';
 import styles from './Pagination.module.css';
 
-interface PaginationProps {
+interface OffsetPaginationProps {
   page: number;
   pageSize: PageSize;
   total: number;
@@ -9,38 +10,24 @@ interface PaginationProps {
   onPageSizeChange: (pageSize: PageSize) => void;
 }
 
-/** Footer for OFFSET pagination: we know the exact total, so we can jump anywhere. */
-export function Pagination({
+/** Footer for OFFSET pagination: we know the exact total, so we can jump to any page. */
+export function OffsetPagination({
   page,
   pageSize,
   total,
   onPageChange,
   onPageSizeChange,
-}: PaginationProps) {
+}: OffsetPaginationProps) {
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
   const isFirst = page <= 1;
   const isLast = page >= totalPages;
 
   return (
     <div className={styles.pagination}>
-      <label className={styles.pageSize}>
-        Rows per page
-        <select
-          value={pageSize}
-          onChange={(e) => onPageSizeChange(Number(e.target.value) as PageSize)}
-        >
-          {PAGE_SIZES.map((size) => (
-            <option key={size} value={size}>
-              {size}
-            </option>
-          ))}
-        </select>
-      </label>
-
+      <PageSizeSelect value={pageSize} onChange={onPageSizeChange} />
       <span className={styles.status}>
         Page {page} of {totalPages} · {total.toLocaleString('en-US')} rows
       </span>
-
       <div className={styles.buttons}>
         <button
           type="button"

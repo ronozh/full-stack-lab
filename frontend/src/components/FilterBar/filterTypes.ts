@@ -1,7 +1,7 @@
 // TypeScript "discriminated union": every FilterDef has a `type` field, and TypeScript
 // narrows to the right shape when you check it, e.g. `if (def.type === 'select') def.options`.
 export type FilterDef =
-  | { key: string; label: string; type: 'text' }
+  | { key: string; label: string; type: 'text'; inputType?: 'text' | 'number' }
   | { key: string; label: string; type: 'select'; options: string[] }
   | { key: string; label: string; type: 'numberRange' }
   | { key: string; label: string; type: 'dateRange' };

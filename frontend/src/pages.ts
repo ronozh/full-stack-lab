@@ -2,6 +2,7 @@
 // generated from it, so adding a page = adding one entry here.
 import type { ComponentType } from 'react';
 import ProductsPage from './pages/products/ProductsPage';
+import TransactionsPage from './pages/transactions/TransactionsPage';
 import UsersPage from './pages/users/UsersPage';
 
 export interface PageConfig {
@@ -13,4 +14,5 @@ export interface PageConfig {
 export const PAGES: PageConfig[] = [
   { path: 'products', label: 'Products', Component: ProductsPage },
   { path: 'users', label: 'Users', Component: UsersPage },
+  { path: 'transactions', label: 'Transactions', Component: TransactionsPage },
 ];

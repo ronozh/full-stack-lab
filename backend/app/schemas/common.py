@@ -10,6 +10,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 SortOrder = Literal["asc", "desc"]
+Tier = Literal["gold", "silver", "bronze"]
 
 
 class OffsetPageQuery(BaseModel):
@@ -35,3 +36,18 @@ def check_range(low, high, low_name: str, high_name: str) -> None:
     """Raise a validation error (-> HTTP 422) if both bounds are set and inverted."""
     if low is not None and high is not None and low > high:
         raise ValueError(f"{low_name} must be less than or equal to {high_name}")
+
+
+class KeysetPage[T](BaseModel):
+    """Response envelope for KEYSET (cursor) pagination.
+
+    There are no page numbers: the client sends back `next_cursor` or `prev_cursor`.
+    The total is "capped": we count at most 10,001 rows, because an exact count(*) over
+    a million rows would be slower than fetching the page itself.
+    """
+
+    items: list[T]
+    next_cursor: str | None  # None = this is the last page
+    prev_cursor: str | None  # None = this is the first page
+    total_capped: int  # min(real total, 10,000)
+    is_capped: bool  # True = there are MORE than total_capped rows ("10,000+")

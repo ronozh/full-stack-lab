@@ -1,13 +1,13 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { Pagination } from './Pagination';
+import { OffsetPagination } from './OffsetPagination';
 
 function setup(props: { page: number; total: number; pageSize?: 100 | 300 | 500 }) {
   const onPageChange = vi.fn();
   const onPageSizeChange = vi.fn();
   render(
-    <Pagination
+    <OffsetPagination
       page={props.page}
       pageSize={props.pageSize ?? 100}
       total={props.total}
@@ -20,7 +20,7 @@ function setup(props: { page: number; total: number; pageSize?: 100 | 300 | 500 
 
 const button = (name: string) => screen.getByRole('button', { name });
 
-describe('Pagination (offset)', () => {
+describe('OffsetPagination', () => {
   it('shows the page position and exact row count', () => {
     setup({ page: 2, total: 1000 });
     expect(screen.getByText('Page 2 of 10 · 1,000 rows')).toBeInTheDocument();
