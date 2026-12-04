@@ -244,8 +244,7 @@ and some ports are also <em>published</em> to your machine so your browser can r
   <text class="s c" x="380" y="350">Playwright + Chromium</text>
 
   <line class="ln-blue" x1="180" y1="198" x2="287" y2="198"/>
-  <text class="s c" x="234" y="190">localhost:5173</text>
-  <text class="s c" x="234" y="216">page, JS, /api/*</text>
+  <text class="s c" x="220" y="190">:5173</text>
 
   <line class="ln" x1="470" y1="198" x2="537" y2="198"/>
   <text class="s c" x="505" y="190">proxy /api</text>
@@ -309,7 +308,7 @@ and some ports are also <em>published</em> to your machine so your browser can r
   <line class="ln dashed" x1="790" y1="415" x2="563" y2="415"/>
   <text class="s c" x="676" y="408">rows</text>
   <line class="ln dashed" x1="560" y1="450" x2="113" y2="450"/>
-  <text class="c" x="335" y="442">⑩ 200 JSON {items, total, page, page_size}</text>
+  <text class="c" x="335" y="442">⑩ 200 JSON {items, total, page, page_size} (via Vite)</text>
 
   <rect class="blue" x="5" y="470" width="210" height="28" rx="6"/><text class="c" x="110" y="489">⑪ new rows + “Page 2 of 10”</text>
 </svg>
@@ -490,7 +489,7 @@ Components compose: <code>ProductsPage</code> renders <code>GridPage</code>, whi
   <text class="s c" x="810" y="340">+ PageSizeSelect</text>
 
 </svg>
-<figcaption>The component tree of the Products page. The page is the only component with data state, which it gets from hooks. Everything below it is reused unchanged by Users and Transactions.</figcaption>
+<figcaption>The component tree of the Products page. The page is the only component with data state, which it gets from hooks. GridPage, FilterBar and ServerGrid are reused unchanged by Users and Transactions (Transactions swaps in KeysetPagination and useKeysetGrid).</figcaption>
 </figure>
 <div class="file">frontend/src/components/Pagination/KeysetPagination.tsx (shortened)</div>
 <pre><code class="language-tsx">interface KeysetPaginationProps {
@@ -587,11 +586,11 @@ It runs after rendering. Its dependency array says <em>when</em> to re-run, and 
 
 const loading = result?.params !== params;</code></pre>
 <figure class="dg">
-<svg viewBox="0 0 900 270" role="img" aria-label="Timeline: request A for page 2 starts, the user clicks again, A is aborted and request B for page 3 starts; only B's result is stored. The old rows stay visible with a loading overlay until B arrives.">
+<svg viewBox="0 0 900 270" role="img" aria-label="Timeline: request A for page 2 starts, the user changes a filter, A is aborted and request B for the filtered first page starts; only B's result is stored. The old rows stay visible with a loading overlay until B arrives.">
   <line class="life" x1="200" y1="40" x2="200" y2="222"/>
   <line class="life" x1="420" y1="40" x2="420" y2="222"/>
   <text class="s c" x="200" y="30">click Next (page 2)</text>
-  <text class="s c" x="420" y="30">click Next again (page 3)</text>
+  <text class="s c" x="420" y="30">change a filter (category = Books)</text>
 
   <text class="r" x="140" y="75">request A</text>
   <rect class="blue" x="200" y="58" width="220" height="24" rx="5"/>
@@ -603,7 +602,7 @@ const loading = result?.params !== params;</code></pre>
 
   <text class="r" x="140" y="130">request B</text>
   <rect class="blue" x="420" y="113" width="220" height="24" rx="5"/>
-  <text class="s c" x="530" y="129">fetch page 3</text>
+  <text class="s c" x="530" y="129">fetch Books, page 1</text>
   <circle cx="640" cy="125" r="7" fill="#2f9e44" stroke="#fff" stroke-width="2"/>
   <text class="s" x="654" y="129">setResult({ params: B, data })</text>
 
@@ -613,15 +612,15 @@ const loading = result?.params !== params;</code></pre>
   <rect class="amber" x="200" y="168" width="440" height="26" rx="5"/>
   <text class="s c" x="420" y="185">page 1 rows + loading overlay · loading = (result.params !== params)</text>
   <rect class="green" x="640" y="168" width="230" height="26" rx="5"/>
-  <text class="s c" x="755" y="185">page 3 rows · loading = false</text>
+  <text class="s c" x="755" y="185">Books rows · loading = false</text>
 
   <line class="ln" x1="150" y1="238" x2="880" y2="238"/>
   <text class="s r" x="880" y="256">time</text>
 </svg>
-<figcaption>Why <code>useApiData</code> aborts. Every change of <code>params</code> cancels the request in flight, so a slow page-2 response can never overwrite page 3. <code>loading</code> is not stored anywhere: it is true whenever the last result belongs to different params than the current ones.</figcaption>
+<figcaption>Why <code>useApiData</code> aborts. Every change of <code>params</code> cancels the request in flight, so a slow page-2 response can never overwrite the filtered result. (Next itself is disabled while loading, but filters and sorting are not.) <code>loading</code> is not stored anywhere: it is true whenever the last result belongs to different params than the current ones.</figcaption>
 </figure>
 <ul>
-  <li><strong>Race conditions</strong>: if the user clicks <em>Next</em> twice quickly, the first request is aborted, so a slow old response can never overwrite the newer one.</li>
+  <li><strong>Race conditions</strong>: if the user changes a filter while a page is still loading, the first request is aborted, so a slow old response can never overwrite the newer one.</li>
   <li><strong>Derived state</strong>: <code>loading</code> is not stored. It is computed every render, which removes a whole class of “forgot to reset loading” bugs. (The React lint rule <code>react-hooks/set-state-in-effect</code> also pushes you towards this pattern.)</li>
   <li><strong>StrictMode</strong> (<code>frontend/src/main.tsx</code>) runs every effect twice in development (mount → cleanup → mount) to prove the cleanup is correct. That is why you may see a cancelled request in the Network tab.</li>
 </ul>
@@ -699,7 +698,7 @@ export function rangeFilter(filters: FilterValues, key: string): RangeValue | un
   <rect class="box" x="236" y="114" width="378" height="22" rx="4"/><text class="s" x="246" y="129">h1 · Products</text>
   <rect class="box" x="236" y="142" width="378" height="24" rx="4"/><text class="s" x="246" y="158">FilterBar</text>
   <rect class="blue" x="236" y="172" width="378" height="118" rx="4"/>
-  <text class="b c" x="425" y="226">ServerGrid</text>
+  <text class="b c" x="425" y="226">div.grid → ServerGrid</text>
   <text class="s c" x="425" y="244">flex: 1; min-height: 0 → takes the leftover height</text>
   <rect class="box" x="236" y="296" width="378" height="24" rx="4"/><text class="s" x="246" y="312">OffsetPagination</text>
   <rect class="gray" x="70" y="330" width="560" height="40"/>
@@ -837,7 +836,7 @@ function handleSortChanged(event: SortChangedEvent&lt;Row&gt;) {
 <section id="a8">
 <h2>A8. Backend layering, and Pydantic schemas vs SQLAlchemy models</h2>
 <figure class="dg">
-<svg viewBox="0 0 900 420" role="img" aria-label="Backend layers: router, service, repository, PostgreSQL. API tests cover only the router with a fake service; integration tests cover the whole stack with a real database; unit tests target pure functions in the repository and pagination module.">
+<svg viewBox="0 0 900 440" role="img" aria-label="Backend layers: router, service, repository, PostgreSQL. API tests cover only the router with a fake service; integration tests cover the whole stack with a real database; unit tests target pure functions in the repository and pagination module.">
   <rect class="purple" x="330" y="20" width="280" height="64" rx="8"/>
   <text class="b c" x="470" y="45">Router</text>
   <text class="s c" x="470" y="65">routers/products.py · HTTP, validation → 422</text>
@@ -880,6 +879,8 @@ function handleSortChanged(event: SortChangedEvent&lt;Row&gt;) {
   <rect class="green" x="20" y="230" width="200" height="60" rx="8"/>
   <text class="b c" x="120" y="254">Unit tests</text><text class="s c" x="120" y="272">build_filters, cursors, math</text>
   <line class="ln" x1="220" y1="260" x2="327" y2="260"/>
+  <path class="ln dashed" d="M120 290 V414 H893 V232 H883"/>
+  <text class="s r" x="880" y="430">unit tests also call pagination.py directly</text>
 </svg>
 <figcaption>Each layer has one job, and the boundaries between them are where tests plug in. API tests swap the service for a fake (no database needed). Integration tests run everything against a real PostgreSQL. Unit tests call the pure functions directly.</figcaption>
 </figure>
@@ -1144,11 +1145,11 @@ Execution Time: 0.079 ms</code></pre>
 <p>The same position (row 900,000) in <strong>0.08 ms</strong> instead of 450 ms. Look at <code>Index Cond</code>: PostgreSQL uses the <code>(created_at, id)</code> B-tree to <em>seek</em> directly to the boundary and reads exactly 100 rows. Page 1 and page 9,001 cost the same.</p>
 
 <figure class="dg">
-<svg viewBox="0 0 900 290" role="img" aria-label="OFFSET 900000 reads and discards 900,000 index entries before returning 100 rows, in 450 ms. Keyset seeks in the B-tree directly to the cursor position and reads only 100 rows, in 0.08 ms.">
+<svg viewBox="0 0 900 290" role="img" aria-label="OFFSET 900000 reads and discards 900,000 rows before returning 100 rows, in 450 ms. Keyset seeks in the B-tree directly to the cursor position and reads only 100 rows, in 0.08 ms.">
   <text class="m b" x="60" y="56">OFFSET 900000 LIMIT 100</text>
   <rect class="box" x="60" y="66" width="700" height="34" rx="4"/>
   <rect class="red" x="60" y="66" width="630" height="34" rx="4"/>
-  <text class="c" x="375" y="88">read and thrown away: 900,000 index entries</text>
+  <text class="c" x="375" y="88">read and thrown away: 900,000 rows</text>
   <rect class="green" x="690" y="66" width="10" height="34"/>
   <text class="s c" x="695" y="118">100 returned</text>
   <text class="b" x="790" y="89">450 ms</text>
@@ -1158,7 +1159,7 @@ Execution Time: 0.079 ms</code></pre>
   <rect class="green" x="690" y="166" width="10" height="34"/>
   <text class="s c" x="695" y="158">100 returned</text>
   <path class="ln-green" d="M70 202 C 260 244, 520 244, 690 204"/>
-  <text class="s c" x="380" y="256">B-tree seek straight to the cursor: nothing is read on the way</text>
+  <text class="s c" x="380" y="256">B-tree seek straight to the cursor: only a few index pages are read on the way</text>
   <text class="b" x="790" y="189">0.08 ms</text>
 
   <text class="s" x="60" y="278">← newest row</text>
@@ -1228,44 +1229,46 @@ Execution Time: 332.640 ms</code></pre>
   <text class="b c" x="660" y="326">repeats rows</text>
   <text class="b c" x="800" y="326">exact</text>
 </svg>
-<figcaption>Why every keyset needs a unique tie-breaker. Page 1 (blue) ends in the middle of four rows that all cost 99.80. Comparing only the amount either skips the rest of the tie or shows part of it again. Comparing the pair <code>(total_amount, id)</code> continues exactly where page 1 stopped.</figcaption>
+<figcaption>Why every keyset needs a unique tie-breaker. Page 1 (blue) ends in the middle of five rows that all cost 99.80. Comparing only the amount either skips the rest of the tie or shows part of it again. Comparing the pair <code>(total_amount, id)</code> continues exactly where page 1 stopped.</figcaption>
 </figure>
 <h3>Moving backwards (Prev)</h3>
 <p>The response carries two cursors: <code>next_cursor</code> (the last row) and <code>prev_cursor</code> (the first row). For <em>prev</em>, the query flips both the comparison and the ORDER BY, reads the index the other way, and then reverses the rows in Python (<code>paginate_keyset</code> in <code>backend/app/pagination.py</code>):</p>
 <figure class="dg">
-<svg viewBox="0 0 900 296" role="img" aria-label="The current page has prev_cursor at its first row and next_cursor at its last row. Next reads forward past next_cursor, six rows including one peek row that proves another page exists. Prev reads backwards from prev_cursor in ascending order, then reverses the rows.">
+<svg viewBox="0 0 900 296" role="img" aria-label="The current page has prev_cursor at its first row and next_cursor at its last row. Next reads forward past next_cursor, six rows including one peek row that proves another page exists. Prev reads the other way from prev_cursor, also six rows with a peek, in ascending order, then reverses them.">
   <line class="ln" x1="60" y1="40" x2="840" y2="40"/>
   <text class="s c" x="450" y="30">display order: newest → oldest   (ORDER BY created_at DESC, id DESC)</text>
-  <text class="s c" x="178" y="100">previous page</text>
-  <text class="b c" x="428" y="100">current page</text>
-  <text class="s c" x="678" y="100">next page</text>
-  <text class="s c" x="828" y="100">peek</text>
-  <rect class="box" x="55" y="110" width="46" height="44" rx="5"/>
-  <rect class="box" x="105" y="110" width="46" height="44" rx="5"/>
-  <rect class="box" x="155" y="110" width="46" height="44" rx="5"/>
-  <rect class="box" x="205" y="110" width="46" height="44" rx="5"/>
-  <rect class="box" x="255" y="110" width="46" height="44" rx="5"/>
-  <rect class="blue" x="305" y="110" width="46" height="44" rx="5"/>
-  <rect class="blue" x="355" y="110" width="46" height="44" rx="5"/>
-  <rect class="blue" x="405" y="110" width="46" height="44" rx="5"/>
-  <rect class="blue" x="455" y="110" width="46" height="44" rx="5"/>
-  <rect class="blue" x="505" y="110" width="46" height="44" rx="5"/>
-  <rect class="box" x="555" y="110" width="46" height="44" rx="5"/>
-  <rect class="box" x="605" y="110" width="46" height="44" rx="5"/>
-  <rect class="box" x="655" y="110" width="46" height="44" rx="5"/>
-  <rect class="box" x="705" y="110" width="46" height="44" rx="5"/>
-  <rect class="box" x="755" y="110" width="46" height="44" rx="5"/>
-  <rect class="box" x="805" y="110" width="46" height="44" rx="5" stroke-dasharray="4 3"/>
-  <text class="m b c" x="328" y="174">prev_cursor</text>
-  <text class="m b c" x="528" y="174">next_cursor</text>
-  <path class="ln-amber" d="M310 184 C 280 240, 110 240, 80 158"/>
-  <path class="ln-green" d="M546 184 C 600 240, 800 240, 828 158"/>
+  <text class="s c" x="53" y="100">peek</text>
+  <text class="s c" x="203" y="100">previous page</text>
+  <text class="b c" x="453" y="100">current page</text>
+  <text class="s c" x="703" y="100">next page</text>
+  <text class="s c" x="853" y="100">peek</text>
+  <rect class="box" x="30" y="110" width="46" height="44" rx="5" stroke-dasharray="4 3"/>
+  <rect class="box" x="80" y="110" width="46" height="44" rx="5"/>
+  <rect class="box" x="130" y="110" width="46" height="44" rx="5"/>
+  <rect class="box" x="180" y="110" width="46" height="44" rx="5"/>
+  <rect class="box" x="230" y="110" width="46" height="44" rx="5"/>
+  <rect class="box" x="280" y="110" width="46" height="44" rx="5"/>
+  <rect class="blue" x="330" y="110" width="46" height="44" rx="5"/>
+  <rect class="blue" x="380" y="110" width="46" height="44" rx="5"/>
+  <rect class="blue" x="430" y="110" width="46" height="44" rx="5"/>
+  <rect class="blue" x="480" y="110" width="46" height="44" rx="5"/>
+  <rect class="blue" x="530" y="110" width="46" height="44" rx="5"/>
+  <rect class="box" x="580" y="110" width="46" height="44" rx="5"/>
+  <rect class="box" x="630" y="110" width="46" height="44" rx="5"/>
+  <rect class="box" x="680" y="110" width="46" height="44" rx="5"/>
+  <rect class="box" x="730" y="110" width="46" height="44" rx="5"/>
+  <rect class="box" x="780" y="110" width="46" height="44" rx="5"/>
+  <rect class="box" x="830" y="110" width="46" height="44" rx="5" stroke-dasharray="4 3"/>
+  <text class="m b c" x="353" y="174">prev_cursor</text>
+  <text class="m b c" x="553" y="174">next_cursor</text>
+  <path class="ln-amber" d="M335 184 C 300 240, 80 240, 53 158"/>
+  <path class="ln-green" d="M571 184 C 606 240, 826 240, 853 158"/>
   <text class="m c" x="200" y="260">Prev: WHERE (created_at, id) &gt; prev_cursor</text>
-  <text class="m c" x="200" y="278">ORDER BY … ASC LIMIT 6, then reverse</text>
+  <text class="m c" x="200" y="278">ORDER BY … ASC LIMIT 6 (5 + 1 peek), reverse</text>
   <text class="m c" x="690" y="260">Next: WHERE (created_at, id) &lt; next_cursor</text>
   <text class="m c" x="690" y="278">ORDER BY … DESC LIMIT 6 (5 + 1 peek)</text>
 </svg>
-<figcaption>A page of 5 rows. The response carries two cursors: the first row (for <em>Prev</em>) and the last row (for <em>Next</em>). Each query asks for one extra “peek” row; if it exists, there is another page, so the button stays enabled. <em>Prev</em> reads the index backwards and reverses the result into display order.</figcaption>
+<figcaption>A page of 5 rows. The response carries two cursors: the first row (for <em>Prev</em>) and the last row (for <em>Next</em>). Each query asks for one extra “peek” row; if it exists, there is another page, so the button stays enabled. <em>Prev</em> reads in the opposite order (ASC) and reverses the result into display order.</figcaption>
 </figure>
 <pre><code class="language-sql">-- display order is created_at DESC; going back from the first row shown:
 WHERE (created_at, id) &gt; (:first_created_at, :first_id)
@@ -1546,7 +1549,7 @@ docker compose --profile e2e run --rm e2e npx playwright test users   # one spec
   <rect class="green" x="600" y="34" width="280" height="62" rx="8"/>
   <text class="m" x="616" y="60">Base, naming convention</text><text class="m s" x="616" y="80">make migrate · make seed-*</text>
   <rect class="gray" x="20" y="106" width="130" height="62" rx="8"/>
-  <text class="b c" x="85" y="134">3–4</text><text class="s c" x="85" y="152">backend</text>
+  <text class="b c" x="85" y="134">4</text><text class="s c" x="85" y="152">backend</text>
   <rect class="blue" x="170" y="106" width="410" height="62" rx="8"/>
   <text class="m" x="186" y="132">schemas/ · repositories/ reviews.py</text><text class="m s" x="186" y="152">services/ · routers/ reviews.py · main.py</text>
   <rect class="green" x="600" y="106" width="280" height="62" rx="8"/>
